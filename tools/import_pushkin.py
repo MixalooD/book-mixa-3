@@ -100,10 +100,21 @@ def resolve(m):
     key,i=anchors[target]
     return f'#{key}@{i}'
 
+def commentary_ranges(bid, rows):
+    # In this edition notes follow the text. Links back from editorial
+    # headings are navigation and do not define commentary entries.
+    link = re.compile(r'<a class="ed-ref" href="#' + re.escape(bid) + r'@(\d+)">')
+    starts = {target for i, (_, text, *_) in enumerate(rows)
+              for target in map(int, link.findall(text)) if target > i}
+    boundaries = starts | {i for i, row in enumerate(rows) if row[0] == 'h1'} | {len(rows)}
+    ordered = sorted(boundaries)
+    return {start: end for start, end in zip(ordered, ordered[1:]) if start in starts}
+
 research=json.loads((ROOT/'tools/pushkin-characters.json').read_text())
 schemes={}
 for bid,book in books.items():
     book['b']=json.loads(re.sub(r'@@ref(\d+)@@',resolve,dump(book['b'])))
+    book['commentary'] = commentary_ranges(bid, book['b'])
     text=[html.unescape(re.sub('<[^>]+>','',b[1])) for b in book['b'][:book['mainEnd']]]
     spec=research[bid]
     nodes=[]

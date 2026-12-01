@@ -27,6 +27,12 @@ summary { cursor: pointer; padding: .52em .35em; color: #624127 }
 details[open] > summary { color: #822f25; background: #e9dcc0 }
 details p { margin: .7em .4em 1em; overflow-wrap: anywhere }
 details aside { font-size: .92em; border-inline-start: 2px solid #a88b56; padding-inline-start: .55em }
+#dictionary-note { width: min(26rem, calc(100% - 2rem)); max-height: 60vh; padding: 1rem; overflow: auto; color: inherit; background: #f1e7d0; border: 1px solid #8e7553 }
+#dictionary-note::backdrop { background: rgb(56 41 28 / .25) }
+#dictionary-note header { display: flex; align-items: center; justify-content: space-between; gap: 1em }
+#dictionary-note h2 { margin: 0; font-size: 1.15em }
+#dictionary-note button { font: inherit; color: #693121; background: transparent; border: 1px solid #ac9167; cursor: pointer }
+#dictionary-note p { margin-bottom: 0 }
 aside p:target { background: #ebd9ac }
 [hidden] { display: none !important }
 </style>
@@ -48,6 +54,10 @@ aside p:target { background: #ebd9ac }
 <!--DICTIONARIES-->
 <a href="#top">К началу ↑</a>
 </main>
+<dialog id="dictionary-note" aria-labelledby="dictionary-note-title">
+<header><h2 id="dictionary-note-title">Примечание</h2><button type="button" aria-label="Закрыть" autofocus>×</button></header>
+<div class="note-text"></div>
+</dialog>
 <script>
 const form = document.querySelector('form');
 const query = document.querySelector('#query');
@@ -85,9 +95,19 @@ function revealTarget() {
 form.hidden = false;
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', filterEntries);
+const noteDialog = document.querySelector('#dictionary-note');
+noteDialog.querySelector('button').addEventListener('click', () => noteDialog.close());
 document.addEventListener('click', event => {
   const anchor = event.target.closest('a[href^="#"]');
-  if (anchor && anchor.hash === location.hash) revealTarget();
+  if (!anchor) return;
+  const note = document.getElementById(anchor.hash.slice(1));
+  if (note?.matches('details aside p') && typeof noteDialog.showModal === 'function') {
+    event.preventDefault();
+    const paragraph = note.cloneNode(true);
+    paragraph.removeAttribute('id');
+    noteDialog.querySelector('.note-text').replaceChildren(paragraph);
+    noteDialog.showModal();
+  } else if (anchor.hash === location.hash) revealTarget();
 });
 window.addEventListener('hashchange', revealTarget);
 if (location.hash) revealTarget();

@@ -1078,3 +1078,58 @@ test('Bakhtin contents and alphabetical indexes link offline to works and printe
     await p.locator('#book .page:not([hidden]) [data-i="'+href.split('@')[1]+'"]').first().waitFor();
   } finally {await ctx.close();}
 });
+
+for (const [platform, options] of [['desktop', {viewport:{width:1360,height:820}}], ['Android', devices['Pixel 7']]]) {
+  test('Publication comments keep the reading position offline on ' + platform, {timeout:120000}, async () => {
+    const context = await contextFor(options);
+    try {
+      const page = await context.newPage();
+      await ready(page);
+      await context.setOffline(true);
+      const pop = page.locator('#pop');
+      const range = page.locator('#pg-range');
+      for (const [source, target, first, last] of [
+        [55, 6105, 'Писано в Бессарабии.', 'Писано в Бессарабии.'],
+        [89, 8477, 'Строфа V.', 'Геснер'],
+        [322, 6109, 'Дидло', 'французской литературе.'],
+      ]) {
+        await page.evaluate(i => {location.hash = 'push_s001@' + i;}, source);
+        const link = page.locator(`#book .page:visible [data-i="${source}"] a[href="#push_s001@${target}"]`).first();
+        await link.waitFor();
+        const position = await range.inputValue(), url = page.url();
+        if (platform === 'Android') await link.tap(); else await link.press('Enter');
+        await pop.waitFor();
+        assert.ok((await pop.innerText()).includes(first));
+        assert.ok((await pop.innerText()).includes(last));
+        assert.doesNotMatch(await pop.innerText(), /Строфа VI\.|Dandy, франт\./);
+        if (source === 322) {
+          await pop.locator('a.ed-ref').click();
+          assert.match(await pop.innerText(), /сам Пушкин/);
+        }
+        await pop.locator('.pop-x').click();
+        assert.equal(await range.inputValue(), position);
+        assert.equal(page.url(), url);
+        assert.ok(await link.isVisible());
+      }
+
+      await page.evaluate(() => {location.hash = 'push_s002001';});
+      const titleLink = page.locator('#book .titlepage a.ed-ref:visible');
+      await titleLink.click();
+      assert.match(await pop.innerText(), /Борис Годунов/);
+      assert.doesNotMatch(await pop.innerText(), /Выходные данные/);
+      await pop.locator('.pop-x').click();
+
+      await page.goto(base + 'data/homer-dictionary.html#odyssey');
+      const footnote = page.locator('a[href="#odyssey-n1774"]');
+      await footnote.locator('xpath=ancestor::details').locator('summary').click();
+      await footnote.scrollIntoViewIfNeeded();
+      const url = page.url(), scroll = await page.evaluate(() => scrollY);
+      await footnote.click();
+      const dialog = page.locator('#dictionary-note[open]');
+      assert.equal(await dialog.locator('.note-text').innerText(), await page.locator('#odyssey-n1774').innerText());
+      await dialog.getByRole('button', {name:'Закрыть'}).click();
+      assert.equal(page.url(), url);
+      assert.ok(Math.abs(await page.evaluate(() => scrollY) - scroll) < 2);
+    } finally { await context.close(); }
+  });
+}
