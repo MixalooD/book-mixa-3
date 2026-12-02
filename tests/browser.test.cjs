@@ -675,7 +675,7 @@ test('Pushkin volume: 16 independent books, character timelines and illustrated 
     await ready(page);await context.setOffline(true);
     await page.locator('[data-go="shelf/pushkin"]').click();
     await page.locator('#pushkin-slot .book').first().waitFor();
-    const ids=await page.locator('#pushkin-slot .book').evaluateAll(nodes=>nodes.map(n=>n.dataset.go));
+    const ids=await page.locator('#pushkin-slot .book[data-go^="push_"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.go));
     assert.equal(ids.length,16);
     for(const id of ids){
       await page.locator(`#pushkin-slot [data-go="${id}"]`).click();
@@ -727,6 +727,41 @@ test('Pushkin on a phone: shelf, cover, source notes and character scheme offlin
     await page.locator('#pop').waitFor({state:'visible'});
     assert.ok((await page.locator('#pop').innerText()).length>12);
   }finally{await context.close();}
+});
+
+test('Boris Godunov studies: four works in one reader with offline contents and search', {timeout:90000}, async()=>{
+  const context = await contextFor(devices['Pixel 7']);
+  try {
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await ready(page);
+    await context.setOffline(true);
+    await page.locator('[data-go="shelf/pushkin"]').click();
+    const studies = page.locator('#pushkin-slot .book[data-go="boris_studies"]');
+    await studies.waitFor();
+    assert.equal(await studies.count(), 1);
+    await page.locator('#pushkin-slot .book[data-go="push_s002001"]').click();
+    await page.locator('#book .page:not([hidden]) a[href="#boris_studies"]').click();
+    await page.locator('#book .page:not([hidden]) a[href="#push_s002001"]').waitFor();
+    await page.locator('#btn-toc').click();
+    const headings = page.locator('#toc-list .toc-i.l0 .toc-t');
+    assert.deepEqual(await headings.allTextContents(), [
+      'Титульный лист',
+      'А. А. Карпов. «Борис Годунов» А. С. Пушкина',
+      'Ст. Рассадин. Драматург Пушкин',
+      'Г. А. Гуковский. Пушкин и проблемы реалистического стиля',
+      'В. Е. Хализев. «Борис Годунов»: власть и народ',
+    ]);
+    await headings.last().click();
+    const visible = page.locator('#book .page:not([hidden])');
+    await visible.getByRole('heading', {name:'В. Е. Хализев. «Борис Годунов»: власть и народ', exact:true}).waitFor();
+    assert.match(await visible.locator('.ed').first().textContent(), /Ценностные ориентации русской классики/);
+    await page.locator('#btn-search').click();
+    await page.locator('#sr-q').fill('объективности');
+    await page.locator('#sr-list [data-sh]').first().click();
+    await visible.locator('mark').filter({hasText:/объективности/i}).first().waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
 });
 
 test('Boris Godunov: names in verse, speaker timelines, editorial reference and clean resume title offline', {timeout:90000}, async () => {
