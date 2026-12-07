@@ -50,7 +50,9 @@
         if (!Number.isSafeInteger(n[field]) || n[field] < 0 || n[field] > 1000000) fail('Некорректное выделение текста.');
         result[field] = n[field];
       }
-      if (n.b0 !== null && n.b0 === n.b1 && n.e < n.s) fail('Некорректный диапазон выделенного текста.');
+      // Older notes can have their endpoints stored in reverse order. Offsets
+      // can be reordered only when they refer to the same block.
+      if (n.b0 !== null && n.b0 === n.b1 && result.e < result.s) [result.s, result.e] = [result.e, result.s];
       if (n.pct !== null && (typeof n.pct !== 'number' || !Number.isFinite(n.pct) || n.pct < 0 || n.pct > 1)) {
         fail('Некорректная позиция заметки.');
       }

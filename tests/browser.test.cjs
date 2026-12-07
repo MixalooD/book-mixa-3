@@ -242,6 +242,28 @@ test('fresh device imports an exported file without progress or bookmarks from t
   } finally { await context.close(); }
 });
 
+test('desktop restores and highlights a quoted note with reversed offsets in the backup', { timeout: 60000 }, async () => {
+  const context = await contextFor({ viewport: { width: 1365, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await ready(page);
+    await context.setOffline(true);
+    const corrected = note({ id: 'reversed', b0: 1, b1: 1, s: 4, e: 12, quote: 'еще одна' });
+    const backup = JSON.parse(json([{ ...corrected, s: corrected.e, e: corrected.s }]));
+    await choose(page, JSON.stringify({ ...backup, version: 2, read: {}, quoteRatings: {} }));
+    await page.waitForFunction(() => document.querySelector('#notes-import-dialog').open ||
+      document.querySelector('#notes-transfer-status').textContent.includes('Некорректный диапазон'));
+    assert.ok(await page.locator('#notes-import-dialog').evaluate(dialog => dialog.open),
+      await page.locator('#notes-transfer-status').textContent());
+    await apply(page);
+    assert.deepEqual((await saved(page)).notes, { fixture1: note(), reversed: corrected });
+    await page.goto(`${base}#phedre@1`);
+    const highlight = page.locator('#book mark[data-note="reversed"]');
+    await highlight.waitFor({ state: 'attached' });
+    assert.equal(await highlight.textContent(), corrected.quote);
+  } finally { await context.close(); }
+});
+
 test('desktop import keeps progress saved by the reader while the preview is open', { timeout: 60000 }, async () => {
   const context = await contextFor({ viewport: { width: 1365, height: 900 } });
   try {

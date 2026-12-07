@@ -32,9 +32,21 @@ test('rejects malformed, unrelated, future-version and excessive JSON', () => {
 test('rejects duplicate or unsafe IDs, unknown books, non-string books and malformed values', () => {
   for (const changes of [{ id: '__proto__' }, { id: 'constructor' }, { id: 'x" onclick="alert(1)' },
     { book: 'missing' }, { book: ['phedre'] }, { text: 42 }, { quote: {} }, { updated: 'yesterday' },
-    { pct: 2 }, { b0: -1 }, { b1: 101 }, { b0: 3, b1: 2 }, { b1: null }, { e: 0 }, { s: -1 },
+    { pct: 2 }, { b0: -1 }, { b1: 101 }, { b0: 3, b1: 2 }, { b1: null }, { e: 0.5 }, { s: -1 },
     { book: 'general' }]) assert.throws(() => transfer.parseBackup(envelope([note(changes)]), books));
   assert.throws(() => transfer.parseBackup(envelope([note(), note()]), books));
+});
+test('repairs reversed offsets in the same block without changing multi-block selections', () => {
+  const reversed = note({ s: 8, e: 1 });
+  const acrossBlocks = note({ id: 'note2', b1: 3, s: 8, e: 1 });
+  const st = { notes: { note1: reversed } }, local = storage(st);
+  const file = transfer.parseFile(envelope([reversed, acrossBlocks]), books);
+  assert.deepEqual(file.notes, [note(), acrossBlocks]);
+  assert.deepEqual(transfer.parseBackup(transfer.serializeBackup([reversed], books, st), books), [note()]);
+  const result = transfer.importNotes(local, transfer.snapshot(local, st, books), file, 'merge', books);
+  assert.deepEqual(result.state.notes, { note1: note(), note2: acrossBlocks });
+  assert.equal(result.conflicts, 0);
+  assert.deepEqual(transfer.parseBackup(local.getItem(transfer.BACKUP_KEY), books), [note()]);
 });
 test('general notes without a book or text anchor can be restored', () => {
   const general = note({ book: 'general', b0: null, b1: null, s: 0, e: 0, quote: '', pct: null });
