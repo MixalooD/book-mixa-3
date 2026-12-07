@@ -104,6 +104,33 @@ test('detects changes from another tab between preview and confirmation', () => 
   assert.equal(local.getItem(transfer.BACKUP_KEY), null);
   assert.throws(() => transfer.snapshot(local, original, books), /различаются/);
 });
+for (const mode of ['merge', 'replace']) test(`${mode} preserves progress and preferences saved after preview`, () => {
+  const original = state(), local = storage(original);
+  const preview = transfer.snapshot(local, original, books);
+  const newer = { ...original, progress: { phedre: { a: 55, r: 70, pct: .7, t: 5000 } }, fs: 23 };
+  local.setItem(transfer.STORAGE_KEY, JSON.stringify(newer));
+  const { state: result } = transfer.importNotes(local, preview, [note({ id: 'note2' })], mode, books);
+  assert.deepEqual(result.progress, newer.progress);
+  assert.equal(result.fs, 23);
+  assert.deepEqual(result.notes.note2, note({ id: 'note2' }));
+  assert.deepEqual(transfer.parseBackup(local.getItem(transfer.BACKUP_KEY), books), [note()]);
+});
+test('v2 preserves recent marks on merge and detects changed marks before replace', () => {
+  const key = JSON.stringify(['phedre', 'Цитата']);
+  const original = state(), local = storage(original);
+  const preview = transfer.snapshot(local, original, books);
+  const updated = { ...original, read: { phedre: { on: true, t: 10 } }, quoteRatings: { [key]: { vote: 'up', t: 20 } } };
+  const raw = JSON.stringify(updated);
+  local.setItem(transfer.STORAGE_KEY, raw);
+  const incoming = { notes: [], read: { phedre: { on: false, t: 5 } }, quoteRatings: {} };
+  assert.throws(() => transfer.importNotes(local, preview, incoming, 'replace', books), /другом окне/);
+  assert.equal(local.getItem(transfer.STORAGE_KEY), raw);
+  assert.equal(local.getItem(transfer.BACKUP_KEY), null);
+  const { state: result } = transfer.importNotes(local, preview, incoming, 'merge', books);
+  assert.deepEqual(result.read, updated.read);
+  assert.deepEqual(result.quoteRatings, updated.quoteRatings);
+  assert.deepEqual(transfer.parseFile(local.getItem(transfer.BACKUP_KEY), books).quoteRatings, updated.quoteRatings);
+});
 test('fresh device can import and rejects unsupported modes without writes', () => {
   const local = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; },
     setItem(key, value) { this.values.set(key, value); } };

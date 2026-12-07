@@ -242,6 +242,30 @@ test('fresh device imports an exported file without progress or bookmarks from t
   } finally { await context.close(); }
 });
 
+test('desktop import keeps progress saved by the reader while the preview is open', { timeout: 60000 }, async () => {
+  const context = await contextFor({ viewport: { width: 1365, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await ready(page);
+    await page.goto(`${base}#phedre`);
+    await page.locator('#book .page').first().waitFor({ state: 'attached' });
+    await choose(page, json([note({ id: 'portable' })]));
+    await page.locator('#notes-import-dialog[open]').waitFor();
+    await page.locator('#notes-import-apply').focus();
+    const beforeResize = (await saved(page)).progress.phedre.t;
+    await page.setViewportSize({ width: 1050, height: 760 });
+    await page.waitForFunction(({ key, beforeResize }) =>
+      JSON.parse(localStorage.getItem(key)).progress.phedre.t > beforeResize,
+    { key: transfer.STORAGE_KEY, beforeResize });
+    const latestProgress = (await saved(page)).progress;
+    await apply(page);
+    assert.equal(await page.locator('#notes-import-error').textContent(), '');
+    const result = await saved(page);
+    assert.deepEqual(result.notes.portable, note({ id: 'portable' }));
+    assert.deepEqual(result.progress, latestProgress);
+  } finally { await context.close(); }
+});
+
 for (const [name, options] of [
   ['desktop', { viewport: { width: 1365, height: 900 } }],
   ['android', devices['Pixel 7']]

@@ -142,15 +142,22 @@
     }
     return validateNotes(Object.values(map), books);
   }
-  function snapshot(storage, state, books) {
-    const raw = storage.getItem(STORAGE_KEY);
+  function readStoredState(raw) {
     let persisted = {};
     try { if (raw !== null) persisted = JSON.parse(raw); }
     catch (_) { fail('Не удалось прочитать данные устройства. Загрузка отменена, существующие данные сохранены.'); }
     if (!record(persisted)) fail('Некорректное хранилище устройства. Загрузка отменена.');
+    return persisted;
+  }
+  function sameEntries(left, right) {
+    return Object.keys(left).length === Object.keys(right).length &&
+      Object.entries(left).every(([key, value]) => own(right, key) && JSON.stringify(value) === JSON.stringify(right[key]));
+  }
+  function snapshot(storage, state, books) {
+    const raw = storage.getItem(STORAGE_KEY);
+    const persisted = readStoredState(raw);
     const local = storedNotes(state, books);
-    const saved = raw === null ? [] : storedNotes(persisted, books);
-    if (JSON.stringify(noteMap(local)) !== JSON.stringify(noteMap(saved))) {
+    if (!sameEntries(noteMap(local), noteMap(storedNotes(persisted, books)))) {
       fail('Заметки в памяти и хранилище различаются. Выгрузите текущие заметки, затем откройте приложение заново.');
     }
     return { raw, state: { ...state, ...persisted }, notes: local };
@@ -163,24 +170,36 @@
     const merged = mode === 'merge' ? mergeNotes(before.notes, validated) :
       { notes: noteMap(validated), added: validated.length, conflicts: 0 };
     validateNotes(Object.values(merged.notes), books);
-    const next = { ...before.state, notes: merged.notes };
+    const changedMessage = 'Данные изменились в другом окне. Загрузка отменена. Выберите файл заново.';
+    const raw = storage.getItem(STORAGE_KEY);
+    const persisted = readStoredState(raw);
+    // Repagination can save reading progress while the import dialog is open.
+    // Use the latest state while checking the notes against the preview.
+    if (raw !== before.raw && (raw === null ||
+        !sameEntries(noteMap(before.notes), noteMap(storedNotes(persisted, books))))) fail(changedMessage);
+    const current = { ...before.state, ...persisted };
+    const next = { ...current, notes: merged.notes };
     if (own(file,'read') || own(file,'quoteRatings')) {
-      const local = localMarks(before.state,books);
+      const local = localMarks(current, books);
+      if (mode === 'replace' && raw !== before.raw) {
+        const preview = localMarks(before.state, books);
+        if (!sameEntries(preview.read, local.read) || !sameEntries(preview.quoteRatings, local.quoteRatings)) fail(changedMessage);
+      }
       for (const field of ['read','quoteRatings']) {
         const marks = validateMarks(file[field],books,field === 'quoteRatings');
         next[field] = mode === 'merge' ? mergeMarks(local[field],marks) : marks;
       }
     }
-    const backup = serializeBackup(before.notes, books, before.state);
+    const backup = serializeBackup(before.notes, books, current);
     const serialized = JSON.stringify(next);
-    if (storage.getItem(STORAGE_KEY) !== before.raw) fail('Данные изменились в другом окне. Загрузка отменена. Выберите файл заново.');
+    if (storage.getItem(STORAGE_KEY) !== raw) fail(changedMessage);
     try {
       // Never clear the store to make room. Quota/permission failures abort before
       // the atomic main-key write, leaving both saved notes and memory untouched.
       storage.setItem(BACKUP_KEY, backup);
       if (storage.getItem(BACKUP_KEY) !== backup) throw new Error('Backup verification failed');
     } catch (_) { fail('Не удалось создать резервную копию на устройстве. Загрузка отменена. Проверьте свободное место и разрешение на хранение данных.'); }
-    if (storage.getItem(STORAGE_KEY) !== before.raw) fail('Данные изменились в другом окне. Загрузка отменена. Выберите файл заново.');
+    if (storage.getItem(STORAGE_KEY) !== raw) fail(changedMessage);
     try { storage.setItem(STORAGE_KEY, serialized); }
     catch (_) { fail('Не удалось сохранить заметки. Исходные данные и резервная копия сохранены. Возможно, хранилище заполнено.'); }
     return { state: next, added: merged.added, conflicts: merged.conflicts };
