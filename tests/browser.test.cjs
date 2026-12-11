@@ -369,11 +369,11 @@ for (const [name, options] of [
     const errors=[]; page.on('pageerror', e=>errors.push(e.message));
     await ready(page);
     const before=await saved(page);
-    assert.equal(await page.locator('.shelf-choice').count(),6);
+    assert.equal(await page.locator('.shelf-choice').count(),7);
     assert.equal(await page.locator('#home .book').count(),0);
     assert.equal(await page.locator('#home [data-notes-export]').count(),0);
     await context.setOffline(true);
-    for(const [id,slot] of [['classic','classic-slot'],['gozzi','gz-slot'],['xx','xx-slot'],['euripides','eur-slot'],['pushkin','pushkin-slot'],['homer','homer-slot']]) {
+    for(const [id,slot] of [['classic','classic-slot'],['goethe','goethe-slot'],['gozzi','gz-slot'],['xx','xx-slot'],['euripides','eur-slot'],['pushkin','pushkin-slot'],['homer','homer-slot']]) {
       await page.locator(`[data-go="shelf/${id}"]`).click();
       await page.waitForURL(`**/#shelf/${id}`);
       await page.locator('#'+slot).waitFor();
@@ -503,7 +503,7 @@ test('Two installed-app identities on one origin stay separate, including offlin
   });
   await context.setOffline(true);await polka.reload();await ssl.reload();
   assert.equal(await ssl.locator('h1').innerText(),'Старославянский язык');
-  assert.equal(await polka.locator('.shelf-choice').count(),6);
+  assert.equal(await polka.locator('.shelf-choice').count(),7);
   assert.deepEqual((await saved(polka)).notes,before.notes);
   assert.equal(await ssl.evaluate(()=>JSON.parse(localStorage.getItem('noun-v2')).test),'keep-ssl-progress');
   const names=await polka.evaluate(()=>caches.keys());
@@ -1212,5 +1212,69 @@ for (const [platform, options] of [['desktop', {viewport:{width:1360,height:820}
       assert.equal(page.url(), url);
       assert.ok(Math.abs(await page.evaluate(() => scrollY) - scroll) < 2);
     } finally { await context.close(); }
+  });
+}
+
+for (const [platform,options] of [['desktop',{viewport:{width:1360,height:820}}],['Android',devices['Pixel 7']]]) {
+  test('Goethe shelf, reader, source comments and character timelines offline on '+platform, {timeout:180000}, async () => {
+    const state = initial();
+    state.progress.werther = {a:55,r:60,pct:.04,t:100};
+    state.read.werther = {on:true,t:100};
+    state.notes.oldWerther = note({id:'oldWerther',book:'werther'});
+    const context = await contextFor(options,state);
+    try {
+      const page = await context.newPage(), errors = [];
+      page.on('pageerror',error => errors.push(error.message));
+      await ready(page); await context.setOffline(true);
+      await page.locator('[data-go="shelf/classic"]').click();
+      assert.equal(await page.locator('#classic-slot [data-go="werther"]').count(),0);
+      await page.locator('#shelf-navigation [data-go="home"]').click();
+      await page.locator('[data-go="shelf/goethe"]').click();
+      const shelf = page.locator('#goethe-slot');
+      await shelf.waitFor();
+      assert.equal(await shelf.locator('.book').count(),6);
+      assert.ok(await shelf.locator('.book.is-read[data-go="werther"]').isVisible());
+      const savedState = await saved(page);
+      assert.deepEqual(savedState.progress.werther,state.progress.werther);
+      assert.deepEqual(savedState.notes.oldWerther,state.notes.oldWerther);
+      const ids = await shelf.locator('[data-go^="goethe_"]').evaluateAll(els=>els.map(e=>e.dataset.go));
+      for (const id of ids) {
+        await shelf.locator(`[data-go="${id}"]`).click();
+        await page.locator('#book .tp-title').waitFor();
+        if(platform === 'Android') {
+          await page.locator('#btn-chars').click();
+          await page.locator('#ch-sch').click();
+        } else await page.locator('#btn-sch').click();
+        await assertReadableRelations(page);
+        if (['goethe_faust','goethe_travels','goethe_apprentice'].includes(id)) {
+          assert.equal(await page.locator('#scheme .sn:visible').count(),6);
+          await page.locator('#sch-levels [data-level="3"]').click();
+          assert.ok(await page.locator('#scheme .sn:visible').count()>13);
+        }
+        await page.locator('#scheme .sn.card').first().click();
+        await page.locator('[data-sca="char"]').click();
+        await page.locator('[data-cact="spoil"]').click();
+        const event = page.locator('#pop [data-goi]').last();
+        assert.ok(await page.locator('#pop [data-goi]').count() >= 5);
+        const anchor = await event.getAttribute('data-goi'); await event.click();
+        await page.locator(`#book .page:visible [data-i="${anchor}"]`).first().waitFor();
+        // Jump to a short source passage: a long paragraph can span several pages.
+        const ref = {goethe_faust:9572, goethe_tasso:560, goethe_iphigenia:985,
+          goethe_apprentice:1293, goethe_travels:273}[id];
+        await page.evaluate(([id,i])=>{location.hash=id+'@'+i;},[id,ref]);
+        const marker = page.locator(`#book .page:visible [data-i="${ref}"] a.nr`).first();
+        await marker.click(); await page.locator('#pop .pop-b').waitFor();
+        assert.ok((await page.locator('#pop .pop-b').innerText()).length>3);
+        await page.locator('#pop .pop-x').click();
+        if (id === 'goethe_faust') {
+          const print = page.locator('#book img[src$="goethe_faust-i_003.jpg"]').first();
+          await print.evaluate(im=>im.decode());
+          assert.ok(await print.evaluate(im=>im.naturalWidth>0));
+          assert.equal(await page.locator('#book .fig img[src*="goethe_faust"]').count(),13);
+        }
+        await page.locator('#reader [data-go="home"]').first().click(); await shelf.waitFor();
+      }
+      assert.deepEqual(errors,[]);
+    } finally {await context.close();}
   });
 }
