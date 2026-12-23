@@ -22,7 +22,8 @@ for (const [id, book] of Object.entries(window.__BOOKS)) {
   function scan(loc, html) {
     if (typeof html !== 'string') return;
     const s = html.replace(/<a\b[^>]*data-n=[^>]*>.*?<\/a>/gis,'')
-      .replace(/<[^>]+>/g,'').replace(/&nbsp;|\s+/g,' ').trim();
+      .replace(/<\/?(?:td|th|tr|br|p)\b[^>]*>/gi,' ')
+      .replace(/<[^>]+>/g,'').replace(/&(?:quot|apos|#x27|#39);/gi,"'").replace(/&nbsp;|\s+/g,' ').trim();
     function flag(type, word, i) {
       const key = JSON.stringify([id,type,word]);
       if (!rows.has(key)) rows.set(key,[type,id,loc,word,0,s.slice(Math.max(0,i-38),i+word.length+38)]);
