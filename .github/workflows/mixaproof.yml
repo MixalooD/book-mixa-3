@@ -1,0 +1,56 @@
+name: MixaProof · Применить правки
+on:
+  workflow_dispatch:
+    inputs:
+      edits:
+        description: 'Правки — вставьте пакет JSON из MixaProof'
+        required: true
+        type: string
+      preview:
+        description: 'Только проверка без создания ветки'
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  changes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Проверить версии, разметку и замены
+        env:
+          EDITS: ${{ inputs.edits }}
+        run: |
+          python tools/mixaproof.py
+          python tools/build_bakhtin_maps.py --check
+          python tools/build_pwa.py
+          git diff --stat
+          python - <<'PY'
+          import json,os,html
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              print('## Замены',file=out)
+              for _,_,book,part,_,old,new in json.loads(os.environ['EDITS']):
+                  print('<pre>'+html.escape(f'{book} · {part} · {old!r} → {new!r}')+'</pre>',file=out)
+          PY
+      - name: Создать ветку и предложить слияние
+        if: ${{ !inputs.preview }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="mixaproof/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add -- data/b-*.js index.html sw.js
+          git commit -m "Корректура MixaProof · запуск #${GITHUB_RUN_NUMBER}"
+          git push origin "HEAD:refs/heads/$branch"
+          if url=$(gh pr create --base main --head "$branch" --title "Корректура MixaProof №${GITHUB_RUN_NUMBER}" --body "Сверьте [список замен](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) перед слиянием."); then
+            echo "[Открыть Pull Request]($url)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "[Создать Pull Request вручную](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Ветка готова. Откройте ссылку в Summary для создания PR."
+          fi

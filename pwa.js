@@ -4,6 +4,19 @@
   const textStatus = document.getElementById('pwa-status');
   const installButton = document.querySelector('[data-pwa-install]');
   const checkButton = document.querySelector('[data-pwa-check]');
+  // Keep proofreading outside the reader and its offline cache.
+  if (checkButton && !document.querySelector('[data-mixaproof]')) {
+    const proof = document.createElement('button');
+    proof.type = 'button';
+    proof.dataset.mixaproof = '';
+    proof.textContent = 'Корректор';
+    proof.addEventListener('click', () => {
+      const id = location.hash.slice(1).split('@')[0];
+      const target = Object.prototype.hasOwnProperty.call(window.__BOOKS || {}, id) ? '#' + encodeURIComponent(id) : '';
+      window.open('https://mixalood.github.io/MixaProof/' + target, '_blank', 'noopener,noreferrer');
+    });
+    checkButton.after(proof);
+  }
   const nativeStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
