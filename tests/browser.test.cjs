@@ -1333,3 +1333,48 @@ for (const [platform,options] of [['desktop',{viewport:{width:1360,height:820}}]
     } finally {await context.close();}
   });
 }
+test('Molina diagram keeps the cast and all relationships separate on a phone', async () => {
+  const context = await contextFor({viewport:{width:390,height:844},deviceScaleFactor:2});
+  try {
+    const page = await context.newPage();
+    await page.goto(base + '#molina');
+    await page.locator('#btn-sch').evaluate(b => b.click());
+    await assertReadableRelations(page);
+    await page.locator('#sch-fit').click();
+    const errors = await page.locator('#sch-svg').evaluate(svg => {
+      const nodes = [...svg.querySelectorAll('.sn')];
+      const paths = [...svg.querySelectorAll('.edges path')];
+      const errors = [];
+      if (nodes.length !== 21 || paths.length !== 21) errors.push('incomplete cast or edges');
+      const boxes = nodes.map(n => ({id:n.dataset.id, box:n.getBBox()}));
+      for (const [i, {id, box:a}] of boxes.entries()) {
+        for (const {id:other, box:b} of boxes.slice(i+1)) {
+          if (a.x < b.x+b.width && b.x < a.x+a.width && a.y < b.y+b.height && b.y < a.y+a.height)
+            errors.push([id,other]);
+        }
+      }
+      for (const label of svg.querySelectorAll('.edge-labels text')) {
+        boxes.push({id:label.textContent, box:label.getBBox(), edge:label.parentNode.dataset});
+      }
+      // Each connection is a straight segment. Shared endpoints are inside a card.
+      const side = (p,q,r) => (q.x-p.x)*(r.y-p.y) - (q.y-p.y)*(r.x-p.x);
+      const segments = [];
+      for (const path of paths) {
+        const start = path.getPointAtLength(0), end = path.getPointAtLength(path.getTotalLength());
+        for (const [p,q] of segments) {
+          if (side(start,end,p)*side(start,end,q) < 0 && side(p,q,start)*side(p,q,end) < 0)
+            errors.push('crossing');
+        }
+        segments.push([start,end]);
+        const {a,b} = path.parentNode.dataset;
+        const points = Array.from({length:Math.ceil(path.getTotalLength())}, (_,i) => path.getPointAtLength(i));
+        for (const {id,box,edge} of boxes) {
+          if (id === a || id === b || (edge?.a === a && edge.b === b)) continue;
+          if (points.some(p => p.x >= box.x && p.x <= box.x+box.width && p.y >= box.y && p.y <= box.y+box.height)) errors.push([a,b,id]);
+        }
+      }
+      return errors;
+    });
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
