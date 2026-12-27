@@ -422,6 +422,61 @@ for (const [name, options] of [
   } finally { await context.close(); }
 });
 
+for (const [name, options] of [
+  ['desktop', {viewport:{width:1365,height:900}}],
+  ['android', devices['Pixel 7']]
+]) test(`Manual day/night theme on ${name}: system override, shelf and reader, offline persistence`, {timeout:120000}, async () => {
+  const context = await contextFor({...options, colorScheme:'dark'});
+  try {
+    const page = await context.newPage();
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await ready(page);
+    const rootTheme = () => page.locator('html').getAttribute('data-theme');
+    const paper = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--parchment').trim());
+    assert.equal(await rootTheme(), null);
+    assert.equal(await paper(), '#1d1712');
+    const before = await rawSaved(page);
+    await openSettings(page);
+    const day = page.locator('[data-theme-choice="light"]');
+    const night = page.locator('[data-theme-choice="dark"]');
+    const auto = page.locator('[data-theme-choice="auto"]');
+    assert.equal(await auto.getAttribute('aria-pressed'), 'true');
+    assert.ok(await day.isVisible());
+    await day.click();
+    assert.equal(await rootTheme(), 'light');
+    assert.equal(await paper(), '#e6d8b8');
+    assert.equal(await day.getAttribute('aria-pressed'), 'true');
+    assert.equal(await auto.getAttribute('aria-pressed'), 'false');
+    assert.equal(await rawSaved(page), before);
+    await page.locator('[data-settings-close]').click();
+    await context.setOffline(true);
+    await page.reload();
+    assert.equal(await paper(), '#e6d8b8');
+    assert.equal(await rootTheme(), 'light');
+    await page.goto(`${base}#phedre`);
+    await page.locator('#book .page').first().waitFor({state:'attached'});
+    await page.locator('#btn-aa').click();
+    assert.ok(await night.isVisible());
+    assert.equal(await day.getAttribute('aria-pressed'), 'true');
+    await page.emulateMedia({colorScheme:'light'});
+    const beforeReaderChange = await rawSaved(page);
+    await night.click();
+    assert.equal(await paper(), '#1d1712');
+    assert.equal(await night.getAttribute('aria-pressed'), 'true');
+    assert.equal(await rawSaved(page), beforeReaderChange);
+    await page.reload();
+    assert.equal(await rootTheme(), 'dark');
+    assert.equal(await paper(), '#1d1712');
+    await page.locator('#btn-aa').click();
+    await auto.click();
+    assert.equal(await rootTheme(), null);
+    assert.equal(await paper(), '#e6d8b8');
+    await page.emulateMedia({colorScheme:'dark'});
+    assert.equal(await paper(), '#1d1712');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 test('Remembered export folder: actual filesystem writes, reload, revoked permission and reset', {timeout:90000}, async () => {
   const context=await contextFor({viewport:{width:1280,height:900}});
   await context.addInitScript(() => {
