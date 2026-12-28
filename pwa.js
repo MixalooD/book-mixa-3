@@ -22,7 +22,11 @@
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let installEvent = null;
   let registration = null;
-  let updating = false;
+  let registering = false;
+  let checking = false;
+  let announceCheck = false;
+  let installing = null;
+  let lastCheck = 0;
   let notice = null;
   let doReloadAfterActivation = false;
   let dismissedWorker = null;
@@ -68,38 +72,73 @@
         status('Устанавливаем обновление…');
         hideNotice();
       }},
-      {title:'Позже', click:() => { dismissedWorker = worker; hideNotice(); status('Обновление готово. Можно установить при следующем запуске.'); }}
+      {title:'Позже', click:() => { dismissedWorker = worker; hideNotice(); status('Обновление готово. Чтобы установить, нажмите «Проверить обновления».'); }}
     ]);
   }
-  function setupRegistration(reg) {
-    registration = reg;
-    if (reg.waiting) offerUpdate(reg.waiting);
-    reg.addEventListener('updatefound', () => {
-      const worker = reg.installing;
-      if (!worker) return;
-      worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed') {
-          if (navigator.serviceWorker.controller) offerUpdate(worker);
-          else status('Библиотека сохранена для чтения без интернета.');
-        }
-      });
-    });
+  function watchInstall(worker) {
+    if (!worker || worker === installing) return;
+    installing = worker;
+    const isUpdate = !!registration.active;
+    status(isUpdate ? 'Загружаем обновление… Можно продолжать чтение.' : 'Сохраняем библиотеку для чтения без интернета…');
+    function onStateChange() {
+      if (worker.state === 'installing') return;
+      worker.removeEventListener('statechange', onStateChange);
+      if (installing !== worker) return;
+      installing = null;
+      if (worker.state === 'redundant') {
+        if (!isUpdate) registration = null;
+        status(isUpdate ? 'Не удалось загрузить обновление. Сохранена прежняя версия. Повторите проверку.'
+          : 'Не удалось сохранить книги для чтения без интернета. Повторите проверку.');
+      } else if (isUpdate && worker.state === 'installed') {
+        offerUpdate(worker);
+      }
+    }
+    worker.addEventListener('statechange', onStateChange);
+    onStateChange();
   }
+
+  function showPendingUpdate() {
+    if (registration.installing) {
+      watchInstall(registration.installing);
+      return true;
+    }
+    if (!registration.waiting) return false;
+    offerUpdate(registration.waiting);
+    return true;
+  }
+
   async function checkForUpdates(announce = false) {
-    if (!registration || updating || !navigator.onLine) {
-      if (announce) status(navigator.onLine ? 'Проверка обновлений пока недоступна.' : 'Вы не в сети. Открыты сохранённые книги.');
+    if (doReloadAfterActivation) return;
+    if (!registration) {
+      if (navigator.onLine) registerLibrary();
+      else if (announce) status('Вы не в сети. Проверьте обновления после подключения.');
       return;
     }
-    updating = true;
-    if (announce) status('Проверяем обновления…');
+    if (announce) dismissedWorker = null;
+    // A downloaded update can be applied even without a connection.
+    if (showPendingUpdate()) return;
+    if (!navigator.onLine) {
+      if (announce) status('Вы не в сети. Проверьте обновления после подключения.');
+      return;
+    }
+    if (announce) {
+      announceCheck = true;
+      status('Проверяем обновления…');
+    }
+    if (checking) return;
+    checking = true;
+    lastCheck = Date.now();
     try {
+      // update() finishes checking the script before installation completes.
       await registration.update();
-      if (registration.waiting && navigator.serviceWorker.controller) offerUpdate(registration.waiting);
-      else if (announce) status('Установлена актуальная версия.');
+      if (!showPendingUpdate() && announceCheck) status('Установлена актуальная версия.');
     } catch (err) {
-      if (announce) status('Не удалось связаться с сервером. Библиотека доступна офлайн.');
+      if (announceCheck) status('Не удалось проверить обновления. Проверьте соединение и повторите попытку.');
       console.warn('Не удалось проверить обновления:', err);
-    } finally { updating = false; }
+    } finally {
+      checking = false;
+      announceCheck = false;
+    }
   }
 
   if (installButton) {
@@ -132,31 +171,44 @@
     if (installButton) installButton.hidden = true;
     status('«Полка» установлена на устройство.');
   });
-  if (checkButton) checkButton.addEventListener('click', () => checkForUpdates(true));
-
   if (!('serviceWorker' in navigator) || !window.isSecureContext) {
     status('Для установки и автономной работы откройте сайт по HTTPS или на localhost.');
     return;
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (doReloadAfterActivation) window.location.reload();
+    else {
+      hideNotice();
+      status('Библиотека доступна без интернета.');
+    }
   });
-  navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'})
-    .then(async reg => {
-      setupRegistration(reg);
-      try { await navigator.serviceWorker.ready; status('Библиотека доступна без интернета.'); }
-      catch (_) {}
-      if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
-      await checkForUpdates();
-    })
-    .catch(err => {
+  async function registerLibrary() {
+    if (registering) return;
+    registering = true;
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'});
+      registration = reg;
+      reg.addEventListener('updatefound', () => watchInstall(reg.installing));
+      if (showPendingUpdate()) return;
+      if (reg.active) {
+        status('Библиотека доступна без интернета.');
+        checkForUpdates();
+      }
+    } catch (err) {
       status('Не удалось подготовить офлайн-доступ. Проверьте соединение.');
       console.warn('Ошибка регистрации автономной библиотеки:', err);
-    });
+    } finally {
+      registering = false;
+    }
+  }
+  registerLibrary();
+  checkButton?.addEventListener('click', () => checkForUpdates(true));
   window.addEventListener('online', () => checkForUpdates());
-  window.addEventListener('offline', () => status('Нет сети. Книги доступны офлайн.'));
+  window.addEventListener('offline', () => {
+    if (!registration?.waiting) status(registration?.active ? 'Нет сети. Книги доступны офлайн.' : 'Нет сети. Загрузка библиотеки не завершена.');
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkForUpdates();
+    if (document.visibilityState === 'visible' && Date.now() - lastCheck > 60000) checkForUpdates();
   });
   window.setInterval(() => checkForUpdates(), 60 * 60 * 1000);
 })();

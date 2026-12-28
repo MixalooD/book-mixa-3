@@ -3,7 +3,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium, devices } = require('playwright');
 const { createServer } = require('node:http');
-const { readFile, mkdir } = require('node:fs/promises');
+const { readFile, mkdir, cp, mkdtemp, appendFile, rm } = require('node:fs/promises');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const transfer = require('../notes-transfer.js');
@@ -18,6 +18,7 @@ const json = notes => JSON.stringify({ format: 'polka-notes', version: 1,
   exportedAt: '2026-11-06T12:00:00Z', notes });
 const books = { phedre: 100000, barthes: 100000, gulliver: 100000 };
 let server, browser, base, previous = false, interruptUpdate = false, previousTheory = false;
+let updateFixture = null;
 const oldFiles = new Map(), oldTheoryFiles = new Map();
 before(async () => {
   for (const name of ['index.html', 'pwa.js', 'pwa.css', 'sw.js']) {
@@ -36,6 +37,17 @@ before(async () => {
       response.writeHead(404).end(); return;
     }
     if (interruptUpdate && name === 'notes-transfer.js') { response.writeHead(503).end(); return; }
+    if (updateFixture && !ssl) {
+      if (name !== 'sw.js') updateFixture.requests.push(name);
+      if (name === 'pwa.css' && updateFixture.hold) {
+        await updateFixture.hold;
+        // A stale CDN can return the previous stylesheet with HTTP 200.
+      } else if (updateFixture.files.has(name)) {
+        const type = { 'sw.js':'text/javascript', 'index.html':'text/html', 'pwa.css':'text/css' }[name];
+        response.writeHead(200, { 'Content-Type':type, 'Cache-Control':'no-store' }).end(updateFixture.files.get(name));
+        return;
+      }
+    }
     try {
       const data = !ssl && previousTheory && oldTheoryFiles.has(name) ? oldTheoryFiles.get(name) : !ssl && previous && oldFiles.has(name) ? oldFiles.get(name) : await readFile(file);
       const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -225,6 +237,63 @@ test('update from the original PWA: interrupted install, confirmation, activatio
     const caches = await page.evaluate(() => window.caches.keys());
     assert.equal(caches.filter(name => name.startsWith('polka-offline-')).length, 1);
   } finally { previous = false; interruptUpdate = false; await context.close(); }
+});
+
+test('incremental update rejects stale content, resumes and can be applied offline after Later', {timeout:90000}, async () => {
+  const context = await contextFor({ viewport: {width:1280, height:900} });
+  const dir = await mkdtemp(path.join(require('node:os').tmpdir(), 'polka-update-'));
+  let release;
+  try {
+    // Build an actual second release without rewriting files served to other tests.
+    for (const name of ['tools/build_pwa.py', 'tools/sw.template.js', 'data', 'icons', 'index.html',
+      'manifest.webmanifest', 'pwa.css', 'pwa.js', 'notes-transfer.js', 'extended-search.js',
+      'theory-map.js', 'theory-map-legacy.js']) {
+      await cp(path.join(root, name), path.join(dir, name), {recursive:true});
+    }
+    await appendFile(path.join(dir, 'pwa.css'), '\n:root { --updated-test: yes; }\n');
+    execFileSync('python3', ['tools/build_pwa.py'], {cwd:dir});
+    const files = new Map();
+    for (const name of ['sw.js','index.html','pwa.css']) files.set(name, await readFile(path.join(dir, name)));
+
+    const page = await context.newPage();
+    await ready(page);
+    const original = await rawSaved(page);
+    await openSettings(page);
+    const check = page.locator('[data-pwa-check]');
+    const status = page.locator('#pwa-status');
+    await check.click();
+    await status.filter({hasText:'Установлена актуальная версия'}).waitFor();
+    updateFixture = {files, requests:[], hold:new Promise(resolve => { release = resolve; })};
+    await check.click();
+    await status.filter({hasText:'Загружаем обновление'}).waitFor();
+    await check.click();
+    await page.waitForFunction(async () => {
+      const cache = await caches.open((await caches.keys()).find(n => n.startsWith('polka-offline-')));
+      return (await cache.keys()).filter(req => req.url.includes('/index.html?v=')).length === 2;
+    });
+    assert.match(await status.textContent(), /Загружаем обновление/);
+    release();
+    await status.filter({hasText:'Не удалось загрузить обновление'}).waitFor();
+    assert.deepEqual(updateFixture.requests.sort(), ['index.html', 'pwa.css']);
+    updateFixture.hold = null;
+    updateFixture.requests = [];
+    await check.click();
+    await page.getByRole('button', {name:'Позже', exact:true}).click();
+    assert.deepEqual(updateFixture.requests, ['pwa.css']);
+    await context.setOffline(true);
+    await openSettings(page);
+    await check.click();
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', {name:'Обновить', exact:true}).click();
+    await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--updated-test').trim() === 'yes');
+    await page.waitForFunction(() => !!window.__BOOKS?.barthes);
+    assert.equal(await rawSaved(page), original);
+  } finally {
+    release?.();
+    updateFixture = null;
+    await context.close();
+    await rm(dir, {recursive:true, force:true});
+  }
 });
 
 test('fresh device imports an exported file without progress or bookmarks from the source device', { timeout: 60000 }, async () => {

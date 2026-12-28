@@ -11,8 +11,8 @@ import re
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / 'index.html'
-SCRIPT_TAG = re.compile(r'(<script\s+src="data/[^"?]+\.js\?v=)[^"&]+("></script>)')
-SHELL_LINK = re.compile(r'((?:src|href)="\./(?:pwa\.js|pwa\.css|notes-transfer\.js|theory-map\.js|extended-search\.js))(?:\?v=[^"&]+)?(")')
+SCRIPT_TAG = re.compile(r'(<script\s+src=")(data/[^"?]+\.js)(?:\?v=[^"&]+)?("></script>)')
+SHELL_LINK = re.compile(r'((?:src|href)="\./)(pwa\.js|pwa\.css|notes-transfer\.js|theory-map\.js|extended-search\.js)(?:\?v=[^"&]+)?(")')
 DATA_FILES = sorted((ROOT / 'data').glob('*.js'))
 ASSETS = ['index.html','pwa.js','pwa.css','notes-transfer.js','theory-map.js','extended-search.js','theory-map-legacy.js','data/theory-map.json','manifest.webmanifest',
           'icons/icon.svg','icons/icon-192.png','icons/icon-512.png',
@@ -29,32 +29,32 @@ ASSETS += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'data/art/bakh
 
 ASSETS += [file.relative_to(ROOT).as_posix() for file in sorted((ROOT / 'data/art/goethe').glob('*')) if file.is_file()]
 
+def revision(content):
+    return hashlib.sha256(content).hexdigest()[:16]
+
+
 def build():
+    names = ASSETS + [file.relative_to(ROOT).as_posix() for file in DATA_FILES]
+    files = {name: revision((ROOT / name).read_bytes()) for name in names
+             if name not in ('index.html', 'icons/icon.svg')}
+
+    def version_link(match):
+        prefix, name, suffix = match.groups()
+        return f'{prefix}{name}?v={files[name]}{suffix}'
+
     source = INDEX.read_text(encoding='utf-8')
-    canonical, count = SCRIPT_TAG.subn(r'\g<1>BUILD_ID\g<2>', source)
+    html, count = SCRIPT_TAG.subn(version_link, source)
     if count != len(DATA_FILES):
         raise RuntimeError(f'Expected {len(DATA_FILES)} book/image script tags, found {count}')
-    canonical, shell_count = SHELL_LINK.subn(r'\g<1>?v=BUILD_ID\g<2>', canonical)
+    html, shell_count = SHELL_LINK.subn(version_link, html)
     if shell_count != 5:
         raise RuntimeError(f'Expected 5 application script/style links, found {shell_count}')
-    hash_ = hashlib.sha256()
-    for name in ASSETS:
-        item = ROOT / name
-        content = canonical.encode('utf-8') if name == 'index.html' else item.read_bytes()
-        hash_.update(name.encode('utf-8') + b'\x00' + content + b'\x00')
-    hash_.update(b'tools/sw.template.js\x00' + (ROOT / 'tools/sw.template.js').read_bytes() + b'\x00')
-    for file in DATA_FILES:
-        hash_.update(file.relative_to(ROOT).as_posix().encode('utf-8') + b'\x00' + file.read_bytes() + b'\x00')
-    build_id = hash_.hexdigest()[:16]
-    html = canonical.replace('?v=BUILD_ID', '?v='+build_id)
     if html != source:
         INDEX.write_text(html, encoding='utf-8')
-    versioned = {'index.html', 'pwa.js', 'pwa.css', 'notes-transfer.js', 'theory-map.js', 'extended-search.js'}
-    files = ['./' + name + ('?v=' + build_id if name in versioned else '') for name in ASSETS if name != 'icons/icon.svg']
-    files += ['./data/' + file.name + '?v=' + build_id for file in DATA_FILES]
+    files['index.html'] = revision(INDEX.read_bytes())
     template = (ROOT / 'tools/sw.template.js').read_text(encoding='utf-8')
-    sw = template.replace('__BUILD_ID__',build_id).replace('__PRECACHE_FILES__',json.dumps(files,ensure_ascii=False,indent=2))
-    (ROOT / 'sw.js').write_text(sw,encoding='utf-8')
-    print(f'PWA generated: {build_id}, {len(files)} files cached, {count} data scripts versioned')
+    sw = template.replace('__PRECACHE_FILES__', json.dumps(files, ensure_ascii=False, indent=2))
+    (ROOT / 'sw.js').write_text(sw, encoding='utf-8')
+    print(f'PWA generated: {revision(sw.encode())}, {len(files)} files cached, {count} data scripts versioned')
 
 if __name__ == '__main__': build()
