@@ -294,3 +294,93 @@
 #splash .sp-hint { left:50%; right:auto; transform:translateX(-50%); padding:6px 16px; border:1px solid var(--rule); background:var(--vellum); cursor:pointer; }
 @media (max-width:440px) { .home-tools kbd { display:none; } }
 body:has(#splash:not([hidden])) #toast { z-index:91; }
+
+/* Russian poetry uses the reader's day/night palette and page measurements. */
+.poem-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:16px 0 22px; }
+.poem-tabs .chip { min-height:38px; font-size:16px; padding-inline:14px; }
+#pushkin-slot section { scroll-margin-top:16px; }
+#pushkin-slot section:focus { outline:0; }
+.poet-group .sec-h span { flex:none; font:italic 16px var(--f-disp); color:var(--mute); }
+.poem-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 32px; }
+.poem-row { min-width:0; display:flex; gap:6px; border-bottom:1px solid var(--rule); align-items:center; padding-right:5px; }
+.poem-row > a { align-self:stretch; display:grid; align-items:center; grid-template-columns:5.3em minmax(0,1fr) auto; gap:10px; min-height:61px; flex:1; padding:10px 0; color:var(--ink); font:600 20px/1.23 var(--f-disp); text-decoration:none; }
+.poem-row > a:hover, .poem-row > a:focus-visible { color:var(--cinnabar); }
+.poem-row .rd-tog { position:static; flex:none; }
+.poem-row small { display:block; color:var(--mute); font:14px/1.3 var(--f-body); margin-top:4px; }
+.poem-year,.poem-arrow { color:var(--gold-ink); font:16px/1.15 var(--f-disp); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.poem-arrow { font-size:20px; margin:0 5px; }
+.more-poems,.poem-related { display:inline-block; color:var(--cinnabar); margin-top:15px; text-underline-offset:3px; }
+.poem-ed { font:16px/1.4 var(--f-body); color:var(--ink2); margin:14px 12px 20px; }
+.verse-edition .tp-ed a,.poem-ed a { color:var(--gold-ink); text-underline-offset:3px; }
+.poem-contents { display:grid; margin:0 12px 30px; }
+.poem-contents strong { font:600 21px var(--f-disp); margin-bottom:8px; }
+.poem-contents a { display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:11px 0; font:18px/1.2 var(--f-disp); border-top:1px solid var(--rule); color:var(--ink); text-decoration:none; }
+.poem-contents a[aria-current], .poem-contents a:hover, .poem-contents .poem-related { color:var(--cinnabar); }
+.poem-contents a[aria-current] { font-weight:700; }
+.poem-contents small { color:var(--mute); text-align:right; max-width:45%; }
+#reader.lyric-reader { grid-template-rows:auto auto 1fr auto; }
+#poem-nav:not([hidden]) { display:grid; grid-template-columns:44px minmax(0,auto) 44px; align-items:center; justify-content:center; gap:8px; border-bottom:1px solid var(--rule); font:16px/1.15 var(--f-disp); background:var(--vellum); }
+#poem-nav :is(a,button) { color:var(--ink2); padding:0; border:0; background:none; text-align:center; min-height:38px; display:grid; place-items:center; text-decoration:none; font:inherit; }
+#poem-nav a { font-size:25px; }
+#poem-nav :is(a,button):hover { color:var(--cinnabar); }
+.verse-edition .pg-body .h1 { padding:.45em 0 .85em; }
+.verse-edition .pg-body .h1 h2 { font-size:1.38em; line-height:1.12; letter-spacing:normal; }
+.lyric-reader .h1::after { content:attr(data-year); display:block; margin-top:.38em; font:italic .85em var(--f-disp); color:var(--gold-ink); }
+.verse-edition .pg-head { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#reader.verse-edition .tp-title { font-size:clamp(25px,4vw,40px); line-height:1.07; }
+.verse-edition .tp-author { font-size:clamp(16px,2vw,20px); letter-spacing:.06em; }
+.verse-edition .tp-sub { font-size:17px; }
+.verse-edition .tp-hint { display:none; }
+.verse-edition .tp-mid { max-width:100%; }
+.verse-edition .titlepage { overflow-wrap:anywhere; }
+.verse-edition .tp-ed { font-size:14px; }
+.verse-edition .v { overflow-wrap:anywhere; }
+.verse-edition .va { font-size:.84em; padding-block:0; }
+.verse-edition .va + .v { padding-top:.8em; }
+.verse-edition .va + .v.first { padding-top:0; }
+@media(max-width:920px) { .poem-list { grid-template-columns:1fr; } }
+@media(max-width:580px) {
+  .poem-row > a { grid-template-columns:minmax(0,1fr) auto; gap:3px 8px; font-size:19px; padding-block:12px; }
+  .poem-row .poem-arrow { grid-area:1 / 2 / 3 / 3; }
+  .poem-row .rd-tog { width:36px; height:36px; }
+  .poem-year { font-size:14px; }
+  .poet-group .sec-h { align-items:flex-start; flex-direction:column; gap:3px; }
+  .poem-tabs { gap:6px; }
+  .poem-tabs .chip { font-size:15px; padding-inline:10px; }
+  .verse-edition .pg-body .h1 h2 { font-size:1.17em; }
+}
+@media(max-height:670px) {
+  .verse-edition .gb-rule-tp, .verse-edition .tp-tr { display:none; }
+  .verse-edition .titlepage { padding-block:0; }
+  #reader.verse-edition .tp-title { font-size:23px; }
+  .verse-edition .tp-ed { font-size:12px; }
+}
+@media(max-height:510px) {
+  .verse-edition .titlepage :is(.tp-sub,.tp-ed) { display:none; }
+  .verse-edition .tp-author { font-size:14px; }
+  #reader.verse-edition .tp-title { font-size:19px; }
+  .verse-edition .pg-body .h1 { padding:0 0 .2em; font-size:min(16px,1em); }
+  #poem-nav:not([hidden]) { display:none; }
+  #reader.lyric-reader { grid-template-rows:auto 1fr auto; }
+}
+
+#reader.verse-edition .titlepage { font-size:17px; }
+#reader.verse-edition .tp-title.long { font-size:clamp(21px,3.1vw,32px); }
+#reader.verse-edition.verse-compact .tp-title { font-size:21px; }
+#reader.verse-edition.verse-compact .titlepage { padding:0; gap:5px; }
+#reader.verse-edition.verse-compact :is(.tp-sub,.gb-rule-tp,.tp-tr,.gb-orn) { display:none; }
+#reader.verse-edition.verse-compact .tp-author { font-size:15px; }
+#reader.verse-edition.verse-compact .tp-top { gap:2px; }
+#reader.verse-edition.verse-compact .tp-ed { font-size:12px; line-height:1.25; }
+#reader.verse-edition.verse-compact .cast { padding-block:.15em; }
+#reader.verse-edition.verse-compact .sp { padding-top:.35em; }
+#reader.verse-edition.verse-short .tp-title { font-size:17px; }
+#reader.verse-edition.verse-short :is(.tp-author,.tp-mid:last-child) { display:none; }
+#reader.verse-edition.verse-short .tp-actions { margin-top:0; }
+#reader.verse-edition.verse-short :is(.sp,.cast,.h1) { font-size:15px; line-height:1.2; }
+#reader.verse-edition.verse-short .h1 { padding:0 0 .12em; }
+#reader.verse-edition.verse-short .sp { padding-block:0; }
+#reader.verse-edition .va:has(+.v) { padding-bottom:.5em; }
+#reader.verse-edition .va + .v { padding-top:0; }
+#reader.verse-edition.verse-short .h1::after { display:none; }
+.lyric-reader .dot-verse .t { white-space:nowrap; }

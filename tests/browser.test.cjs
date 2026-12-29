@@ -369,7 +369,7 @@ for (const [name, options] of [
     const errors=[]; page.on('pageerror', e=>errors.push(e.message));
     await ready(page);
     const before=await saved(page);
-    assert.equal(await page.locator('.shelf-choice').count(),7);
+    assert.equal(await page.locator('.shelf-choice').count(),8);
     assert.equal(await page.locator('#home .book').count(),0);
     assert.equal(await page.locator('#home [data-notes-export]').count(),0);
     await context.setOffline(true);
@@ -558,7 +558,7 @@ test('Two installed-app identities on one origin stay separate, including offlin
   });
   await context.setOffline(true);await polka.reload();await ssl.reload();
   assert.equal(await ssl.locator('h1').innerText(),'Старославянский язык');
-  assert.equal(await polka.locator('.shelf-choice').count(),7);
+  assert.equal(await polka.locator('.shelf-choice').count(),8);
   assert.deepEqual((await saved(polka)).notes,before.notes);
   assert.equal(await ssl.evaluate(()=>JSON.parse(localStorage.getItem('noun-v2')).test),'keep-ssl-progress');
   const names=await polka.evaluate(()=>caches.keys());
@@ -768,7 +768,7 @@ async function assertReadableRelations(page) {
   assert.deepEqual(collisions, []);
 }
 
-test('Pushkin volume: 16 independent books, character timelines and illustrated plates offline', {timeout:180000}, async()=>{
+test('Pushkin: 16 volume entries and a separate scene, character timelines and illustrated plates offline', {timeout:180000}, async()=>{
   const context=await contextFor({viewport:{width:1440,height:900}});
   try {
     const page=await context.newPage(),errors=[];
@@ -777,7 +777,8 @@ test('Pushkin volume: 16 independent books, character timelines and illustrated 
     await page.locator('[data-go="shelf/pushkin"]').click();
     await page.locator('#pushkin-slot .book').first().waitFor();
     const ids=await page.locator('#pushkin-slot .book[data-go^="push_"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.go));
-    assert.equal(ids.length,16);
+    assert.equal(ids.length,17);
+    assert.ok(ids.includes('push_faust'));
     for(const id of ids){
       await page.locator(`#pushkin-slot [data-go="${id}"]`).click();
       await page.locator('#book .page').first().waitFor({state:'attached'});
@@ -1333,3 +1334,56 @@ for (const [platform,options] of [['desktop',{viewport:{width:1360,height:820}}]
     } finally {await context.close();}
   });
 }
+
+test('Poetry shelf: all 27 texts and the Pushkin scene are independent, searchable and available offline', {timeout:90000},async()=>{
+  const context=await contextFor(devices['Pixel 7']);
+  try {
+    const page=await context.newPage(), errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await ready(page);
+    await context.setOffline(true);
+    await page.locator('[data-go="shelf/poetry"]').click();
+    const rows=page.locator('#poetry-slot .poem-row');
+    await rows.first().waitFor();
+    assert.equal(await rows.count(),27);
+    const ids=await rows.evaluateAll(els=>els.map(el=>el.dataset.book));
+    assert.equal(new Set(ids).size,27);
+    for(const [poet,count] of [['zhukovsky',4],['batyushkov',9],['baratynsky',4],['pushkin',10]]) {
+      await page.locator('[data-poet="'+poet+'"]').click();
+      assert.equal(await page.locator('.poem-row:visible').count(),count);
+    }
+    await page.locator('#poetry-slot [href="#lyr_pushkin_sea"]').click();
+    await page.locator('#book .v:visible').first().waitFor();
+    assert.match(await page.locator('#book').textContent(),/Прощай, свободная стихия/);
+    await page.locator('#btn-pnote').click();
+    await page.locator('#ed-text').fill('Заметка к стихотворению');
+    await page.locator('#ed-save').click();
+    await page.locator('#poem-nav a').last().click();
+    await page.locator('[data-book=lyr_pushkin_glory] #book .v:visible').first().waitFor();
+    await page.locator('#poem-nav button').click();
+    await page.locator('#toc .poem-contents a[href="#lyr_pushkin_sea"]').click();
+    await page.locator('[data-book=lyr_pushkin_sea] #book .v:visible').first().waitFor();
+    await page.locator('#reader [data-go=home]').click();
+    await page.locator('#poetry-slot:visible').waitFor();
+    await page.evaluate(()=>location.hash='shelf/pushkin');
+    await page.locator('#pushkin-slot [href="#lyr_pushkin_sea"]').click();
+    await page.locator('#book .v:visible').first().waitFor();
+    assert.equal(await page.locator('#bn-count').textContent(),'1');
+    await page.locator('#reader [data-go=home]').click();
+    await page.locator('#pushkin-slot:visible').waitFor();
+    await page.locator('#home-search').click();
+    await page.locator('#sr-q').fill('Мне скучно, бес');
+    await page.locator('#sr-list .sr-hit').first().click();
+    await page.locator('[data-book=push_faust] #book .v:visible').first().waitFor();
+    assert.equal(await page.locator('#book .sp').count(),16);
+    assert.equal(await page.locator('#book .v').count(),121);
+    assert.equal(await page.locator('#book .sd').last().textContent(),'(Исчезает.)');
+    const lengths=await page.evaluate(ids=>ids.map(id=>{
+      const {b,n}=window.__BOOKS[id];
+      if(!n||!window.__LYRICS[id].ed||b[0][0]!=='h1') throw Error(id);
+      return b.filter(([t])=>t==='v').length;
+    }),ids);
+    assert.equal(lengths.reduce((a,b)=>a+b),1318);
+    assert.deepEqual(errors,[]);
+  } finally {await context.close();}
+});
