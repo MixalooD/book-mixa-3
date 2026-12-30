@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ИРЛ · Произведения к 19 билетам — Полка</title>
+<meta name="theme-color" content="#eee2c6">
+<style>
+:root{color-scheme:light;--bg:#f4ecdb;--leaf:#fffaf0;--ink:#342218;--muted:#70543c;--red:#912f1c;--green:#305746;--edge:#c9b797;--wash:#ede1c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Georgia,'Times New Roman',serif}
+main{max-width:920px;margin:auto;padding:22px 24px 50px}
+a{color:var(--red);text-underline-offset:.16em;text-decoration-thickness:1px}
+a:hover,a:focus-visible{color:var(--ink);background:var(--wash)}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{margin:18px 0 8px;font-size:clamp(29px,5.6vw,48px);line-height:1.03;letter-spacing:-.02em}
+.intro{max-width:740px;color:var(--muted)}
+nav,.toolbar,.num,header{display:flex;align-items:center;gap:10px}
+nav{justify-content:space-between;border-bottom:3px double var(--edge);padding-bottom:9px}
+nav a{text-decoration:none;font-weight:bold}
+button,select,input{appearance:auto;min-width:0;padding:8px 10px;border:1px solid var(--edge);border-radius:3px;color:var(--ink);background:var(--leaf);font:inherit;font-size:16px}
+button,select{cursor:pointer}
+.toolbar{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);position:sticky;top:0;z-index:2;background:var(--bg);margin:12px 0 0;padding:9px 0;border-bottom:1px solid var(--edge)}
+#count{color:var(--muted);font-size:15px;margin:7px 0 12px}
+article{margin:0 0 15px;padding:19px 24px 16px;background:var(--leaf);border:1px solid var(--edge);border-left:4px solid var(--red);overflow-wrap:anywhere}
+.num{gap:5px;flex-wrap:wrap}
+.num button{font:600 14px/1.3 system-ui,sans-serif;white-space:nowrap;border:0;background:var(--wash);color:var(--red);padding:5px 8px}
+h2{font-size:25px;line-height:1.12}
+h3{font:600 13px/1.35 system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;margin:12px 0 5px;color:var(--green)}
+h3 span{font-weight:400;text-transform:none;letter-spacing:normal}
+.outside h3,.waiting h3{color:var(--red)}
+.desc{margin:9px 0 4px}
+footer{font-size:15.5px;color:var(--muted);margin-top:10px}
+footer a{color:inherit;text-decoration-style:dotted}
+.texts{display:flex;flex-wrap:wrap;gap:5px 16px}
+.texts a{color:var(--green);padding:2px 0}
+.new::before{content:'◆';color:var(--red);font-size:.6em;margin-right:.5em;vertical-align:.15em}
+.listed>div{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--edge);gap:12px;padding:5px 0}
+.listed>div:last-child{border:0}
+.listed .read{color:var(--ink)}
+.note{font-size:16px;flex-shrink:0}
+#empty{margin-top:25px}
+#empty button{display:block;margin-top:12px}
+[hidden]{display:none!important}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--bg:#17140f;--leaf:#221e18;--ink:#f5ead3;--muted:#d2c3a7;--red:#f49177;--green:#b9dabb;--edge:#5f5039;--wash:#3d3122}}
+@media(max-width:670px){
+main{padding:13px 11px 38px}
+.toolbar{grid-template-columns:1fr 1fr;gap:5px}
+#ticket{grid-column:1/-1}
+header{align-items:flex-start;flex-direction:column;gap:5px}
+article{padding:13px 12px 12px;border-left-width:2px}
+h2{font-size:22px}
+body{font-size:17px}
+.note{font-size:15px}
+.num button{min-height:30px}
+.texts{display:grid;gap:3px}
+.listed>div{gap:6px;padding:7px 0}
+.verse-empty{margin:0}}
+@page{size:A4;margin:15mm 16mm 14mm}
+@media print{
+:root{--bg:white;--leaf:white;--ink:#201f1b;--red:#752810;--green:#193d2e;--edge:#9d8e77;--muted:#463e34;--wash:white}
+body{font:12pt/1.23 'Times New Roman',serif}
+main{padding:0;max-width:none}
+nav,.toolbar,#count,#empty{display:none!important}
+h1{font-size:24pt;margin:0 0 3mm}.intro{font-size:11pt;margin:0 0 3mm}
+.sheet{break-after:page}.sheet:last-child{break-after:auto}
+article{break-inside:avoid;border:0;border-top:.5pt solid var(--edge);padding:4mm 0 0;margin:0 0 5mm}
+header{flex-direction:row;align-items:baseline;gap:3mm}
+.num{gap:1mm;flex-wrap:nowrap}.num button{padding:0;font-size:10pt}
+h2{font-size:16pt}h3{margin:2mm 0 1mm;font-size:9pt}
+.desc{margin:1.5mm 0}.note{font-size:10.5pt}
+.listed>div{padding:.8mm 0;border:0}
+.texts{display:flex;gap:1mm 4mm}.texts a{padding:0}
+footer{margin-top:2mm;font-size:10.5pt}
+a{color:inherit;text-decoration:none}
+article[hidden],section[hidden]{display:block!important}
+}
+</style></head>
+<body><main>
+<nav><a class="" href="../#shelf/poetry">‹ Полка стихов</a><button type="button" id="print">Печать списка</button></nav>
+<h1>Чтение к 19 билетам</h1>
+<p class="intro">ИРЛ · первая половина XIX века. Номера взяты из полного списка билетов. Знаком ◆ отмечены новые тексты в «Полке». В разделе «В издании» нажмите на название, чтобы открыть текст, или на «Примечания», чтобы перейти к комментарию. Для этих ссылок нужен интернет.</p>
+<div class="toolbar"><select id="ticket" aria-label="Выбрать билет"><option value="">Все 19 билетов</option><option value="1">№ 1 · Литературные общества и кружки</option><option value="2">№ 2 · Жуковский. Элегии</option><option value="3">№ 3 · Жуковский. Баллады</option><option value="4">№ 4 · Батюшков. Лирика</option><option value="5">№ 5 · Декабристы и Рылеев</option><option value="6">№ 6 · Декабристы после 1825 года</option><option value="7">№ 7 · Эволюция элегии</option><option value="8">№ 8 · Крылов. Басни</option><option value="9">№ 9 · Грибоедов. «Горе от ума»</option><option value="10">№ 10 · Поэты пушкинской поры</option><option value="12">№ 12 · Романтическая поэма</option><option value="13">№ 13 · Ранний Пушкин. «Руслан и Людмила»</option><option value="14">№ 14 · От южной лирики к Михайловскому</option><option value="15">№ 15 · От «Кавказского пленника» к «Цыганам»</option><option value="16">№ 16 · «Борис Годунов»</option><option value="17">№ 17 · «Евгений Онегин». Жанр и автор</option><option value="18">№ 18 · «Евгений Онегин». Герои и трактовки</option><option value="24">№ 24 · «Капитанская дочка»</option><option value="25">№ 25 · Поздняя лирика Пушкина</option></select>
+<select id="state" aria-label="Где читать"><option value="">Все источники</option><option value="inside">В читалке</option><option value="outside">В издании</option><option value="waiting">Нужна сверка</option></select>
+<input type="search" id="filter" placeholder="Найти текст" aria-label="Найти автора или текст"></div>
+<div id="count" role="status"></div><div id="empty" hidden>По этим условиям ничего не найдено.<button type="button">Сбросить</button></div>
+<div class="sheet"><article data-tickets="1" data-status="outside">
+<header><div class="num"><button type="button" data-n="1" title="Литературные общества и кружки">№ 1</button></div><h2>Литературные общества</h2></header>
+<p class="desc">Для разговора о полемике «Беседы» и «Арзамаса» выбран документ первого заседания. Это пример к билету.</p>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom11_1_proza_1810-1840_2016__izd.pdf#page=16" target="_blank" rel="noopener noreferrer">В. А. Жуковский. Протокол организационного заседания 14 октября 1815 г.</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom11_1_proza_1810-1840_2016__izd.pdf#page=627" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/zhukovsky_pss_tom11_1_proza_1810-1840_2016__izd.pdf" target="_blank" rel="noopener noreferrer">В. А. Жуковский. ПСС и писем. Т. 11, первый полутом. М., 2016. С. 15, раздел примечаний с с. 626.</a></footer>
+</article><article data-tickets="2 7" data-status="inside">
+<header><div class="num"><button type="button" data-n="2" title="Жуковский. Элегии">№ 2</button><button type="button" data-n="7" title="Эволюция элегии">№ 7</button></div><h2>Жуковский. Элегии</h2></header>
+<p class="desc">К списку § 1.1 добавлено «Море». У «Сельского кладбища» есть английский текст Грея и учебный подстрочник по строфам.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="old" href="../#lyr_zhukovsky_churchyard">Сельское кладбище</a>
+<a class="old" href="../#lyr_zhukovsky_evening">Вечер</a>
+<a class="old" href="../#lyr_zhukovsky_slavyanka">Славянка</a>
+<a class="old" href="../#lyr_zhukovsky_ineffable">Невыразимое</a>
+<a class="new" href="../#lyr_zhukovsky_sea">Море</a>
+</div></section>
+<footer><a class="" href="https://feb-web.ru/feb/zhukovsky/default.asp" target="_blank" rel="noopener noreferrer">ПСС и писем в 20 т. Т. 1, 1999. Т. 2, 2000. Страницы указаны при текстах.</a></footer>
+<footer><a class="" href="https://thomasgray.org/texts/poems/elcc" target="_blank" rel="noopener noreferrer">Оригинал Грея сверяется по Thomas Gray Archive. Учебный перевод для «Полки» отделён от комментария издания.</a></footer>
+</article><article data-tickets="3" data-status="inside outside">
+<header><div class="num"><button type="button" data-n="3" title="Жуковский. Баллады">№ 3</button></div><h2>Жуковский. Баллады</h2></header>
+<p class="desc">В «Лесном царе» доступен подстрочный перевод М. И. Цветаевой из примечаний на с. 361–362. Для остальных баллад откройте текст и отдельное примечание в томе.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="new" href="../#lyr_zhukovsky_king">Лесной царь</a>
+</div></section>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=10" target="_blank" rel="noopener noreferrer">Людмила</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=267" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=32" target="_blank" rel="noopener noreferrer">Светлана</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=285" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=182" target="_blank" rel="noopener noreferrer">Ленора</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=414" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=17" target="_blank" rel="noopener noreferrer">Кассандра</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=272" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=74" target="_blank" rel="noopener noreferrer">Эолова арфа</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=321" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=134" target="_blank" rel="noopener noreferrer">Рыцарь Тогенбург</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=353" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=161" target="_blank" rel="noopener noreferrer">Кубок</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=395" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=82" target="_blank" rel="noopener noreferrer">Двенадцать спящих дев</a><a class="note" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf#page=328" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/zhukovsky_pss_tom03_ballady_2008__izd.pdf" target="_blank" rel="noopener noreferrer">ПСС и писем. Т. 3. Баллады. М., 2008.</a></footer>
+</article></div>
+<div class="sheet"><article data-tickets="4" data-status="inside outside">
+<header><div class="num"><button type="button" data-n="4" title="Батюшков. Лирика">№ 4</button></div><h2>Батюшков. Лирика</h2></header>
+<p class="desc">В «Тени друга» можно нажать на латинский эпиграф. Немецкая элегия Маттисона и подстрочник к ней даны для сопоставления с «На развалинах замка в Швеции».</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="old" href="../#lyr_batyushkov_recovery">Выздоровление</a>
+<a class="old" href="../#lyr_batyushkov_memory">Воспоминание</a>
+<a class="old" href="../#lyr_batyushkov_family">«Семейство мирное…» (окончание «Воспоминаний 1807 года»)</a>
+<a class="old" href="../#lyr_batyushkov_friend">К другу</a>
+<a class="old" href="../#lyr_batyushkov_sweden">На развалинах замка в Швеции</a>
+<a class="old" href="../#lyr_batyushkov_shadow">Тень друга</a>
+<a class="old" href="../#lyr_batyushkov_rhine">Переход через Рейн. 1814</a>
+<a class="old" href="../#lyr_batyushkov_neman">Переход русских войск через Неман 1 января 1813 года</a>
+<a class="old" href="../#lyr_batyushkov_genius">Мой гений</a>
+</div></section>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=139" target="_blank" rel="noopener noreferrer">Мои Пенаты</a><a class="note" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=294" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=158" target="_blank" rel="noopener noreferrer">К Дашкову</a><a class="note" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=302" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=198" target="_blank" rel="noopener noreferrer">Разлука («Напрасно покидал страну моих отцов…»)</a><a class="note" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=311" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=219" target="_blank" rel="noopener noreferrer">Умирающий Тасс</a><a class="note" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=317" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=203" target="_blank" rel="noopener noreferrer">Пробуждение</a><a class="note" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=312" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=194" target="_blank" rel="noopener noreferrer">Вакханка</a><a class="note" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=309" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/batyushkov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf" target="_blank" rel="noopener noreferrer">Н. В. Фридман. Примечания к Полному собранию стихотворений. М. — Л., 1964. Восемь текстов даны по «Опытам в стихах и прозе» (1977), «Переход русских войск через Неман» — по изданию 1964 года.</a></footer>
+</article><article data-tickets="5 12" data-status="inside outside">
+<header><div class="num"><button type="button" data-n="5" title="Декабристы и Рылеев">№ 5</button><button type="button" data-n="12" title="Романтическая поэма">№ 12</button></div><h2>Рылеев. Стихотворения, дума и поэмы</h2></header>
+<p class="desc">В § 1.4 у «К N. N.» указана первая строка. В издании это № 42. Послания Е. П. Оболенскому напечатаны под № 45–47. «Для цели мы высокой созданы…» входит в третье.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="new" href="../#lyr_ryleev_desert">Пустыня</a>
+<a class="new" href="../#lyr_ryleev_byron">На смерть Бейрона</a>
+<a class="new" href="../#lyr_ryleev_citizen">«Я ль буду в роковое время…»</a>
+<a class="new" href="../#lyr_ryleev_stanzas">Стансы («Не сбылись, мой друг, пророчества…»)</a>
+<a class="new" href="../#lyr_ryleev_nn">К N. N. («Ты посетить, мой друг, желала…»)</a>
+<a class="new" href="../#lyr_ryleev_bestuzhev">Бестужеву</a>
+<a class="new" href="../#lyr_ryleev_obolensky1">Князю Е. П. Оболенскому · 1</a>
+<a class="new" href="../#lyr_ryleev_obolensky2">Князю Е. П. Оболенскому · 2</a>
+<a class="new" href="../#lyr_ryleev_obolensky3">Князю Е. П. Оболенскому · 3</a>
+</div></section>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=60" target="_blank" rel="noopener noreferrer">К временщику</a><a class="note" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=407" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=157" target="_blank" rel="noopener noreferrer">Иван Сусанин</a><a class="note" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=435" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=192" target="_blank" rel="noopener noreferrer">Войнаровский</a><a class="note" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=440" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=233" target="_blank" rel="noopener noreferrer">Наливайко. Отрывки из поэмы</a><a class="note" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=445" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=269" target="_blank" rel="noopener noreferrer">«Уж как на небе две радуги…» · агитационные песни Рылеева и А. Бестужева</a><a class="note" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf#page=450" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/ryleev_polnoe_sobranie_stikhotvoreny_1971__ocr.pdf" target="_blank" rel="noopener noreferrer">Полное собрание стихотворений. Л., 1971. Примечания А. В. Архиповой и А. Е. Ходорова.</a></footer>
+</article></div>
+<div class="sheet"><article data-tickets="5 6" data-status="inside">
+<header><div class="num"><button type="button" data-n="5" title="Декабристы и Рылеев">№ 5</button><button type="button" data-n="6" title="Декабристы после 1825 года">№ 6</button></div><h2>Кюхельбекер. От «Поэтов» до «Участи русских поэтов»</h2></header>
+<p class="desc">Все пять названий из § 1.4. Сопоставьте два обращения к Грибоедову у Кюхельбекера и Одоевского.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="new" href="../#lyr_kuchelbecker_poets">Поэты</a>
+<a class="new" href="../#lyr_kuchelbecker_prophecy">Пророчество</a>
+<a class="new" href="../#lyr_kuchelbecker_shadow">Тень Рылеева</a>
+<a class="new" href="../#lyr_kuchelbecker_griboedov">Памяти Грибоедова</a>
+<a class="new" href="../#lyr_kuchelbecker_fate">Участь русских поэтов</a>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/kuechelbeker_izbrannye_proizvedeniya_v_dvukh_tomakh_tom1_1967__ocr.pdf" target="_blank" rel="noopener noreferrer">Избранные произведения. Т. 1. М. — Л., 1967. Примечания Н. В. Королёвой.</a></footer>
+</article><article data-tickets="6" data-status="inside outside">
+<header><div class="num"><button type="button" data-n="6" title="Декабристы после 1825 года">№ 6</button></div><h2>Одоевский. Ссылка и поэзия</h2></header>
+<p class="desc">К четырём произведениям из § 1.4 добавлен ответ на послание Пушкина. Начните со стихотворения «Во глубине сибирских руд…».</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="new" href="../#lyr_odoevsky_dream">Сон поэта</a>
+<a class="new" href="../#lyr_odoevsky_artist">Умирающий художник</a>
+<a class="new" href="../#lyr_odoevsky_strings">«Струн вещих пламенные звуки…»</a>
+<a class="new" href="../#lyr_odoevsky_griboedov">Элегия на смерть А. С. Грибоедова</a>
+<a class="new" href="../#lyr_odoevsky_poetry">«Как я давно поэзию оставил!..»</a>
+</div></section>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1827/0432.htm" target="_blank" rel="noopener noreferrer">«Во глубине сибирских руд…»</a><a class="note" href="https://rvb.ru/pushkin/02comm/0432.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/odoevsky_aleksandr_polnoe_sobranie_stikhotvoreny_1958__ocr.pdf" target="_blank" rel="noopener noreferrer">Полное собрание стихотворений. Л., 1958. Примечания М. А. Брискмана. Послание Пушкина дано по РВБ.</a></footer>
+</article><article data-tickets="6" data-status="waiting">
+<header><div class="num"><button type="button" data-n="6" title="Декабристы после 1825 года">№ 6</button></div><h2>Батеньков. Проверка авторства</h2></header>
+<p class="desc">В антологии «Декабристы» (Л., 1975, т. 1) есть «Одичалый» и отрывки. Они не заменяют три текста из билета. Для спорных атрибуций нужна отдельная оговорка.</p>
+<section class="waiting"><h3>Нужна сверка</h3><p>«Узник», «Тюремная песнь», «Исход». Для сверки нужны титульный лист, страницы со стихами и примечания к ним.</p></section>
+<footer><a class="" href="https://rvb.ru/philologica/04/04shapir.htm" target="_blank" rel="noopener noreferrer">М. И. Шапир. Об атрибуции стихов Батенькову</a></footer>
+</article></div>
+<div class="sheet"><article data-tickets="7 12" data-status="inside outside">
+<header><div class="num"><button type="button" data-n="7" title="Эволюция элегии">№ 7</button><button type="button" data-n="12" title="Романтическая поэма">№ 12</button></div><h2>Баратынский. Элегии и «Эда»</h2></header>
+<p class="desc">Все шесть стихотворений из § 1.3. У «Эды» в том же издании есть варианты и примечания.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="old" href="../#lyr_baratynsky_meeting">«Он близок, близок день свиданья…»</a>
+<a class="old" href="../#lyr_baratynsky_disbelief">Разуверение</a>
+<a class="old" href="../#lyr_baratynsky_confession">Признание</a>
+<a class="old" href="../#lyr_baratynsky_song">«Болящий дух врачует песнопенье…»</a>
+<a class="new" href="../#lyr_baratynsky_freedom">«К чему невольнику мечтания свободы?..»</a>
+<a class="new" href="../#lyr_baratynsky_elegy">Элегия («Нет, не бывать тому, что было прежде!..»)</a>
+</div></section>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://imwerden.de/pdf/baratynsky_stikhotvoreniya_poemy_1982__ocr.pdf#page=163" target="_blank" rel="noopener noreferrer">Эда</a><a class="note" href="https://imwerden.de/pdf/baratynsky_stikhotvoreniya_poemy_1982__ocr.pdf#page=649" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/baratynsky_stikhotvoreniya_poemy_1982__ocr.pdf" target="_blank" rel="noopener noreferrer">Стихотворения. Поэмы. Подготовил Л. Г. Фризман. М., Наука, 1982.</a></footer>
+</article><article data-tickets="7 10" data-status="inside">
+<header><div class="num"><button type="button" data-n="7" title="Эволюция элегии">№ 7</button><button type="button" data-n="10" title="Поэты пушкинской поры">№ 10</button></div><h2>Элегии поэтов пушкинской поры</h2></header>
+<p class="desc">Все восемь названий из § 1.3. У каждой элегии есть ссылка на примечания и указаны печатные страницы.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="new" href="../#lyr_davydov_viii">Давыдов · Элегия VIII («О пощади!..»)</a>
+<a class="new" href="../#lyr_davydov_ix">Давыдов · Элегия IX («Два раза я вам руку жал…»)</a>
+<a class="new" href="../#lyr_delvig_elegy">Дельвиг · Элегия («Когда, душа, просилась ты…»)</a>
+<a class="new" href="../#lyr_yazykov_love">Языков · Элегия («Меня любовь преобразила…»)</a>
+<a class="new" href="../#lyr_yazykov_night">Языков · Элегия («Ночь безлунная звездами…»)</a>
+<a class="new" href="../#lyr_yazykov_money">Языков · Элегия («О деньги, деньги! для чего…»)</a>
+<a class="new" href="../#lyr_yazykov_farewell">Языков · Прощание с элегиями</a>
+<a class="new" href="../#lyr_venevitinov_elegy">Веневитинов · Элегия («Волшебница! Как сладко пела ты…»)</a>
+</div></section>
+<footer>«Библиотека поэта». Дельвиг, 1959. Веневитинов, 1960. Языков, 1964. Давыдов — издание В. Э. Вацуро 1984 года вместо названных в методичке изданий 1959 и 1962 годов.</footer>
+</article><article data-tickets="7" data-status="inside">
+<header><div class="num"><button type="button" data-n="7" title="Эволюция элегии">№ 7</button></div><h2>Пушкин. Десять элегий</h2></header>
+<p class="desc">Список § 1.2. Для сопоставления откройте рядом «Море» Жуковского и «К морю» Пушкина.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="old" href="../#lyr_pushkin_sun">«Погасло дневное светило…»</a>
+<a class="old" href="../#lyr_pushkin_dreams">«Простишь ли мне ревнивые мечты…»</a>
+<a class="old" href="../#lyr_pushkin_storm">«Ненастный день потух; ненастной ночи мгла…»</a>
+<a class="old" href="../#lyr_pushkin_sea">К морю</a>
+<a class="old" href="../#lyr_pushkin_glory">Желание славы</a>
+<a class="old" href="../#lyr_pushkin_memory">«Всё в жертву памяти твоей…»</a>
+<a class="old" href="../#lyr_pushkin_streets">«Брожу ли я вдоль улиц шумных…»</a>
+<a class="old" href="../#lyr_pushkin_elegy">Элегия («Безумных лет угасшее веселье…»)</a>
+<a class="old" href="../#lyr_pushkin_madness">«Не дай мне бог сойти с ума…»</a>
+<a class="old" href="../#lyr_pushkin_peace">«Пора, мой друг, пора! покоя сердце просит…»</a>
+</div></section>
+<footer>Южная и михайловская лирика — ПСС в 20 т., т. 2, кн. 2 (2016) и т. 3, кн. 1 (2019). Для четырёх поздних стихотворений — примечания Т. Г. Цявловской (ГИХЛ) и Б. В. Томашевского (Наука, 1977).</footer>
+</article></div>
+<div class="sheet"><article data-tickets="8" data-status="outside">
+<header><div class="num"><button type="button" data-n="8" title="Крылов. Басни">№ 8</button></div><h2>Крылов. Девять басен</h2></header>
+<p class="desc">Методичка допускает любое издание. Выбраны примеры для разбора рассказчика, диалога, морали и исторической аллегории.</p>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=6" target="_blank" rel="noopener noreferrer">Ворона и Лисица</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=334" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=23" target="_blank" rel="noopener noreferrer">Волк и Ягнёнок</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=351" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=57" target="_blank" rel="noopener noreferrer">Стрекоза и Муравей</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=379" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=51" target="_blank" rel="noopener noreferrer">Волк на псарне</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=369" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=67" target="_blank" rel="noopener noreferrer">Обоз</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=385" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=109" target="_blank" rel="noopener noreferrer">Квартет</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=409" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=110" target="_blank" rel="noopener noreferrer">Листы и Корни</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=410" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=125" target="_blank" rel="noopener noreferrer">Любопытный</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=422" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=133" target="_blank" rel="noopener noreferrer">Демьянова уха</a><a class="note" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf#page=428" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/krylov_basni_1956_text.pdf" target="_blank" rel="noopener noreferrer">Басни. Издание подготовил А. П. Могилянский. М. — Л., Издательство АН СССР, 1956. Серия «Литературные памятники».</a></footer>
+</article><article data-tickets="9" data-status="outside">
+<header><div class="num"><button type="button" data-n="9" title="Грибоедов. «Горе от ума»">№ 9</button></div><h2>Грибоедов. «Горе от ума»</h2></header>
+<p class="desc">Основной текст комедии и примечания к нему выделены отдельно. Прототипы персонажей рассмотрены на с. 444–454.</p>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://imwerden.de/pdf/griboedov_gore_ot_uma_1987__ocr.pdf#page=7" target="_blank" rel="noopener noreferrer">Горе от ума. Комедия в четырёх действиях</a><a class="note" href="https://imwerden.de/pdf/griboedov_gore_ot_uma_1987__ocr.pdf#page=462" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://imwerden.de/pdf/griboedov_gore_ot_uma_1987__ocr.pdf" target="_blank" rel="noopener noreferrer">Издание подготовил Н. К. Пиксанов при участии А. Л. Гришунина. 2-е изд., доп. М., Наука, 1987.</a></footer>
+</article></div>
+<div class="sheet"><article data-tickets="10" data-status="inside outside">
+<header><div class="num"><button type="button" data-n="10" title="Поэты пушкинской поры">№ 10</button></div><h2>Давыдов, Дельвиг, Языков, Козлов и Вяземский</h2></header>
+<p class="desc">Для «Вечернего звона» подготовлен учебный подстрочник по трём строфам Томаса Мура. В примечаниях И. Д. Гликмана раскрыто посвящение стихотворения.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="new" href="../#lyr_kozlov_bells">Козлов · Вечерний звон</a>
+</div></section>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://imwerden.de/pdf/davydov_denis_stikhotvoreniya_1984__ocr.pdf#page=62" target="_blank" rel="noopener noreferrer">Давыдов. Гусарский пир</a><a class="note" href="https://imwerden.de/pdf/davydov_denis_stikhotvoreniya_1984__ocr.pdf#page=200" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/davydov_denis_stikhotvoreniya_1984__ocr.pdf#page=101" target="_blank" rel="noopener noreferrer">Давыдов. Бородинское поле</a><a class="note" href="https://imwerden.de/pdf/davydov_denis_stikhotvoreniya_1984__ocr.pdf#page=219" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/delvig_polnoe_sobranie_stikhotvoreny_1959__ocr.pdf#page=216" target="_blank" rel="noopener noreferrer">Дельвиг. Отставной солдат</a><a class="note" href="https://imwerden.de/pdf/delvig_polnoe_sobranie_stikhotvoreny_1959__ocr.pdf#page=337" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/delvig_polnoe_sobranie_stikhotvoreny_1959__ocr.pdf#page=197" target="_blank" rel="noopener noreferrer">Дельвиг. Русская песня («Соловей мой, соловей…»)</a><a class="note" href="https://imwerden.de/pdf/delvig_polnoe_sobranie_stikhotvoreny_1959__ocr.pdf#page=332" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/yazykov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=288" target="_blank" rel="noopener noreferrer">Языков. Пловец («Нелюдимо наше море…»)</a><a class="note" href="https://imwerden.de/pdf/yazykov_polnoe_sobranie_stikhotvoreny_1964__ocr.pdf#page=649" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/kozlov_polnoe_sobranie_stikhotvoreny_1960__ocr.pdf#page=315" target="_blank" rel="noopener noreferrer">Козлов. Чернец</a><a class="note" href="https://imwerden.de/pdf/kozlov_polnoe_sobranie_stikhotvoreny_1960__ocr.pdf#page=481" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=136" target="_blank" rel="noopener noreferrer">Вяземский. Первый снег</a><a class="note" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=478" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=256" target="_blank" rel="noopener noreferrer">Вяземский. Ещё тройка</a><a class="note" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=509" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=225" target="_blank" rel="noopener noreferrer">Вяземский. Русский бог</a><a class="note" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=501" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=379" target="_blank" rel="noopener noreferrer">Вяземский. Бессонница</a><a class="note" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=530" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=266" target="_blank" rel="noopener noreferrer">Вяземский. Я пережил</a><a class="note" href="https://imwerden.de/pdf/vyazemsky_stikhotvoreniya_1986_text.pdf#page=511" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer>Давыдов, 1984. Дельвиг, 1959. Языков, 1964. Козлов, 1960. Вяземский, 1986. Ссылки ведут к страницам соответствующего тома.</footer>
+</article><article data-tickets="12 15" data-status="outside">
+<header><div class="num"><button type="button" data-n="12" title="Романтическая поэма">№ 12</button><button type="button" data-n="15" title="От «Кавказского пленника» к «Цыганам»">№ 15</button></div><h2>Четыре южные поэмы Пушкина</h2></header>
+<p class="desc">Для вопроса о конфликте и герое важны начальная и конечная точки этого ряда. «Войнаровский» и «Эда» находятся в подборках Рылеева и Баратынского.</p>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://rvb.ru/pushkin/01text/02poems/01poems/0785.htm" target="_blank" rel="noopener noreferrer">Кавказский пленник</a><a class="note" href="https://rvb.ru/pushkin/02comm/0785.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/02poems/01poems/0787.htm" target="_blank" rel="noopener noreferrer">Братья-разбойники</a><a class="note" href="https://rvb.ru/pushkin/02comm/0787.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/02poems/01poems/0788.htm" target="_blank" rel="noopener noreferrer">Бахчисарайский фонтан</a><a class="note" href="https://rvb.ru/pushkin/02comm/0788.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/02poems/01poems/0789.htm" target="_blank" rel="noopener noreferrer">Цыганы</a><a class="note" href="https://rvb.ru/pushkin/02comm/0789.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://rvb.ru/pushkin/tocvol3.htm" target="_blank" rel="noopener noreferrer">Собрание сочинений в 10 т. М., ГИХЛ, 1959–1962. Т. 3. Комментарии С. М. Бонди. РВБ.</a></footer>
+</article><article data-tickets="12" data-status="outside">
+<header><div class="num"><button type="button" data-n="12" title="Романтическая поэма">№ 12</button></div><h2>Лермонтов. «Мцыри»</h2></header>
+<p class="desc">Поэма для сопоставления с героями Пушкина, Рылеева и Баратынского.</p>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://rvb.ru/19vek/lermontov/ss4/vol2/poems/476.html" target="_blank" rel="noopener noreferrer">Мцыри</a><a class="note" href="https://rvb.ru/19vek/lermontov/ss4/vol2/notes/476.html" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer>Собрание сочинений в 4 т. Т. 2. ИРЛИ РАН. Электронная публикация РВБ.</footer>
+</article></div>
+<div class="sheet"><article data-tickets="13" data-status="outside">
+<header><div class="num"><button type="button" data-n="13" title="Ранний Пушкин. «Руслан и Людмила»">№ 13</button></div><h2>Пушкин. Лицей и Петербург</h2></header>
+<p class="desc">Ранние послания, ода, гражданская лирика и первая большая поэма.</p>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/03juv_misc/1814/0144.htm" target="_blank" rel="noopener noreferrer">К другу стихотворцу</a><a class="note" href="https://rvb.ru/pushkin/02comm/0144.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/03juv_misc/1815/0170.htm" target="_blank" rel="noopener noreferrer">Городок (К***)</a><a class="note" href="https://rvb.ru/pushkin/02comm/0170.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/01lyceum/0001.htm" target="_blank" rel="noopener noreferrer">Воспоминания в Царском Селе (1814)</a><a class="note" href="https://rvb.ru/pushkin/02comm/0001.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0217_22/1817pl/0023.htm" target="_blank" rel="noopener noreferrer">Вольность. Ода</a><a class="note" href="https://rvb.ru/pushkin/02comm/0023.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0217_22/1818/0036.htm" target="_blank" rel="noopener noreferrer">К Чаадаеву («Любви, надежды, тихой славы…»)</a><a class="note" href="https://rvb.ru/pushkin/02comm/0036.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0217_22/1819/0046.htm" target="_blank" rel="noopener noreferrer">Деревня</a><a class="note" href="https://rvb.ru/pushkin/02comm/0046.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/02poems/01poems/0784.htm" target="_blank" rel="noopener noreferrer">Руслан и Людмила</a><a class="note" href="https://rvb.ru/pushkin/02comm/0784.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://rvb.ru/pushkin/tocvol1.htm" target="_blank" rel="noopener noreferrer">Собрание сочинений в 10 т. Т. 1 и 3. Комментарии Т. Г. Цявловской и С. М. Бонди. РВБ.</a></footer>
+</article><article data-tickets="14" data-status="inside outside">
+<header><div class="num"><button type="button" data-n="14" title="От южной лирики к Михайловскому">№ 14</button></div><h2>Пушкин. От Юга к Михайловскому</h2></header>
+<p class="desc">Дополнения к элегиям из § 1.2 и к теме поэта из § 3.1. «Сцена из Фауста» дана для сопоставления.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="old" href="../#lyr_pushkin_sun">«Погасло дневное светило…»</a>
+<a class="old" href="../#lyr_pushkin_dreams">«Простишь ли мне ревнивые мечты…»</a>
+<a class="old" href="../#lyr_pushkin_storm">«Ненастный день потух; ненастной ночи мгла…»</a>
+<a class="old" href="../#lyr_pushkin_sea">К морю</a>
+<a class="old" href="../#lyr_pushkin_glory">Желание славы</a>
+<a class="old" href="../#lyr_pushkin_memory">«Всё в жертву памяти твоей…»</a>
+<a class="new" href="../#lyr_pushkin_sower">«Свободы сеятель пустынный…»</a>
+<a class="new" href="../#lyr_pushkin_winter">Зимний вечер</a>
+<a class="new" href="../#lyr_pushkin_prophet">Пророк</a>
+<a class="old" href="../#push_faust">Сцена из Фауста</a>
+</div></section>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0217_22/1821/0112.htm" target="_blank" rel="noopener noreferrer">К Овидию</a><a class="note" href="https://rvb.ru/pushkin/02comm/0112.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1824/0345.htm" target="_blank" rel="noopener noreferrer">Разговор книгопродавца с поэтом</a><a class="note" href="https://rvb.ru/pushkin/02comm/0345.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1824/0355.htm" target="_blank" rel="noopener noreferrer">Подражания Корану</a><a class="note" href="https://rvb.ru/pushkin/02comm/0355.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1825/0386.htm" target="_blank" rel="noopener noreferrer">19 октября (1825)</a><a class="note" href="https://rvb.ru/pushkin/02comm/0386.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://rvb.ru/pushkin/tocvol2.htm" target="_blank" rel="noopener noreferrer">В читалке — академическое ПСС в 20 т., т. 2, кн. 2 и т. 3, кн. 1. По ссылкам — т. 1–2 издания ГИХЛ, комментарии Т. Г. Цявловской.</a></footer>
+</article><article data-tickets="16" data-status="inside">
+<header><div class="num"><button type="button" data-n="16" title="«Борис Годунов»">№ 16</button></div><h2>Пушкин. «Борис Годунов»</h2></header>
+<p class="desc">Откройте трагедию, затем содержание и справочные материалы к ней. Повторно загружать произведение не нужно.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="old" href="../#push_s002001">Борис Годунов</a>
+</div></section>
+<footer>Полное собрание сочинений в 10 т. Л., Наука, 1978. Т. 5. Издание и материалы к трагедии указаны в «Полке».</footer>
+</article></div>
+<div class="sheet"><article data-tickets="17 18" data-status="inside">
+<header><div class="num"><button type="button" data-n="17" title="«Евгений Онегин». Жанр и автор">№ 17</button><button type="button" data-n="18" title="«Евгений Онегин». Герои и трактовки">№ 18</button></div><h2>Пушкин. «Евгений Онегин»</h2></header>
+<p class="desc">Один роман для двух вопросов. В первом случае проследите роль автора, во втором сопоставьте героев и исследовательские трактовки.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="old" href="../#push_s001">Евгений Онегин</a>
+</div></section>
+<footer>Полное собрание сочинений в 10 т. Л., Наука, 1978. Т. 5.</footer>
+</article><article data-tickets="24" data-status="outside">
+<header><div class="num"><button type="button" data-n="24" title="«Капитанская дочка»">№ 24</button></div><h2>Пушкин. «Капитанская дочка»</h2></header>
+<p class="desc">Текст романа и комментарий к нему даны раздельно.</p>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://rvb.ru/pushkin/01text/06prose/01prose/0869.htm" target="_blank" rel="noopener noreferrer">Капитанская дочка</a><a class="note" href="https://rvb.ru/pushkin/02comm/0869.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://rvb.ru/pushkin/tocvol5.htm" target="_blank" rel="noopener noreferrer">Собрание сочинений в 10 т. Т. 5. Комментарий С. М. Петрова. РВБ.</a></footer>
+</article><article data-tickets="25" data-status="inside outside">
+<header><div class="num"><button type="button" data-n="25" title="Поздняя лирика Пушкина">№ 25</button></div><h2>Пушкин. Поздняя лирика</h2></header>
+<p class="desc">Для сопоставления с пушкинским «Пророком» см. также «Пророчество» Кюхельбекера. Стихотворение Пушкина «К NN» без уточнённой первой строки пропущено.</p>
+<section class="inside"><h3>В читалке</h3><div class="texts">
+<a class="old" href="../#lyr_pushkin_streets">«Брожу ли я вдоль улиц шумных…»</a>
+<a class="old" href="../#lyr_pushkin_elegy">Элегия («Безумных лет угасшее веселье…»)</a>
+<a class="old" href="../#lyr_pushkin_madness">«Не дай мне бог сойти с ума…»</a>
+<a class="old" href="../#lyr_pushkin_peace">«Пора, мой друг, пора! покоя сердце просит…»</a>
+<a class="new" href="../#lyr_pushkin_prophet">Пророк</a>
+</div></section>
+<section class="outside"><h3>В издании <span>· к добавлению в читалку</span></h3><div class="listed">
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1826/0426.htm" target="_blank" rel="noopener noreferrer">Стансы («В надежде славы и добра…»)</a><a class="note" href="https://rvb.ru/pushkin/02comm/0426.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1827/0444.htm" target="_blank" rel="noopener noreferrer">Поэт</a><a class="note" href="https://rvb.ru/pushkin/02comm/0444.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1828/0484.htm" target="_blank" rel="noopener noreferrer">Поэт и толпа</a><a class="note" href="https://rvb.ru/pushkin/02comm/0484.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1830/0533.htm" target="_blank" rel="noopener noreferrer">Поэту</a><a class="note" href="https://rvb.ru/pushkin/02comm/0533.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1831/0566.htm" target="_blank" rel="noopener noreferrer">Эхо</a><a class="note" href="https://feb-web.ru/feb/pushkin/texts/push10/v03/d03-433.htm?cmd=p" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1833/0590.htm" target="_blank" rel="noopener noreferrer">Осень (Отрывок)</a><a class="note" href="https://rvb.ru/pushkin/02comm/0590.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1836/0617.htm" target="_blank" rel="noopener noreferrer">«Я памятник себе воздвиг нерукотворный…»</a><a class="note" href="https://rvb.ru/pushkin/02comm/0617.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1829/0495.htm" target="_blank" rel="noopener noreferrer">«На холмах Грузии лежит ночная мгла…»</a><a class="note" href="https://rvb.ru/pushkin/02comm/0495.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1830/0534.htm" target="_blank" rel="noopener noreferrer">Мадона.</a><a class="note" href="https://rvb.ru/pushkin/02comm/0534.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1835/0604.htm" target="_blank" rel="noopener noreferrer">Странник</a><a class="note" href="https://rvb.ru/pushkin/02comm/0604.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1835/0605.htm" target="_blank" rel="noopener noreferrer">«…Вновь я посетил…»</a><a class="note" href="https://rvb.ru/pushkin/02comm/0605.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1836/0614.htm" target="_blank" rel="noopener noreferrer">(Из Пиндемонти)</a><a class="note" href="https://rvb.ru/pushkin/02comm/0614.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1836/0615.htm" target="_blank" rel="noopener noreferrer">«Отцы пустынники и жены непорочны…»</a><a class="note" href="https://rvb.ru/pushkin/02comm/0615.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+<div><a class="read" href="https://rvb.ru/pushkin/01text/01versus/0423_36/1836/0620.htm" target="_blank" rel="noopener noreferrer">«Была пора: наш праздник молодой…»</a><a class="note" href="https://rvb.ru/pushkin/02comm/0620.htm" target="_blank" rel="noopener noreferrer">Примечания</a></div>
+</div></section>
+<footer><a class="" href="https://rvb.ru/pushkin/tocvol2.htm" target="_blank" rel="noopener noreferrer">РВБ, т. 2, комментарии Т. Г. Цявловской. Для «Эха» — раздел примечаний Б. В. Томашевского, т. 3, Наука, 1977.</a></footer>
+</article></div>
+</main>
+<script>
+const ticket=document.querySelector('#ticket'),state=document.querySelector('#state'),query=document.querySelector('#filter');
+const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^а-я0-9]+/g,' ').trim();
+function filter(){
+ let total=0;
+ const term=norm(query.value);
+ for(const item of document.querySelectorAll('article')){
+  const ok=(!ticket.value || item.dataset.tickets.split(' ').includes(ticket.value)) && (!state.value || item.dataset.status.split(' ').includes(state.value));
+  item.hidden=!ok || !norm(item.textContent).includes(term);
+  for(const part of item.querySelectorAll('section'))part.hidden=!!state.value&&!part.classList.contains(state.value);
+  if(!item.hidden)total++;
+ }
+ document.querySelector('#empty').hidden=!!total;
+ document.querySelector('#count').textContent='Подборок в списке — '+total;
+}
+for(const el of [ticket,state,query])el.addEventListener('input', filter);
+function show(n){ticket.value=n;state.value='';query.value='';filter();scrollTo(0,0)}
+for(const button of document.querySelectorAll('button[data-n]'))button.onclick=()=>show(button.dataset.n);
+document.querySelector('#empty button').onclick=()=>show('');
+document.querySelector('#print').onclick=()=>window.print();
+filter();
+</script></body></html>

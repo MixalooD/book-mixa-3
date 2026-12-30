@@ -384,3 +384,86 @@ body:has(#splash:not([hidden])) #toast { z-index:91; }
 #reader.verse-edition .va + .v { padding-top:0; }
 #reader.verse-edition.verse-short .h1::after { display:none; }
 .lyric-reader .dot-verse .t { white-space:nowrap; }
+
+/* Poetry has a compact index. Keep the full library masthead on the landing page. */
+#home.poetry-home .brand,#home.poetry-home .top-nav::after{display:none}
+#home.poetry-home .wrap{padding-top:12px}
+#home.poetry-home .top-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:10px;padding:0}
+#home.poetry-home .home-tools{margin:8px 0;gap:8px}
+#home.poetry-home .home-search,#home.poetry-home #home-quote{font-size:14px;line-height:1.15;padding:6px 10px;min-height:37px}
+#home.poetry-home .cont{margin:8px 0;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#home.poetry-home .cont :is(.mini,.k,.w,.bar-progress){display:none}
+#home.poetry-home .cont>div{min-width:0}
+#home.poetry-home .cont .t{font-size:17px;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+#home.poetry-home .cont .btn{font-size:15px;padding:6px 10px;flex:none;width:auto}
+#home.poetry-home #shelf-navigation{margin:10px 0 0}
+#poetry-slot .poem-tabs{margin:10px 0 14px;gap:6px}
+#poetry-slot .poem-tabs .chip{font-size:16px;min-height:35px}
+#poetry-slot .poet-group .sec-h{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;margin:18px 0 6px;padding:0 0 6px}
+#poetry-slot .poet-group .sec-h h2{font-size:clamp(19px,2vw,23px)}
+#poetry-slot .poet-group .sec-h span{font-size:14px}
+#poetry-slot .poet-group .sec-h::after,.poem-row .poem-arrow{display:none}
+#poetry-slot .poem-list,.shelf-verse .poem-list{gap:0 30px}
+.poem-list .poem-row>a{font-size:18px;line-height:1.16;padding:6px 0;grid-template-columns:3.2em minmax(0,1fr);gap:8px;min-height:43px}
+.poem-list .poem-row .rd-tog{width:36px;height:36px}
+.poem-list .poem-year{font:normal 15px/1.1 var(--f-body);white-space:nowrap}
+.poem-list .poem-row small{font-size:13px;margin-top:1px}
+.shelf-verse>summary,.study-fold>summary{cursor:pointer;color:var(--cinnabar);font:600 18px/1.23 var(--f-disp);padding:11px 0}
+#reader.lyric-reader :is(.pg-body,#measure){line-height:1.34}
+#reader.lyric-reader .pg-body .v.g:not(.first){padding-top:.52em}
+#reader.lyric-reader .pg-body .h1{padding:0 0 .62em}
+#reader.lyric-reader .h1::after{margin-top:.18em;font-size:.78em}
+#reader.lyric-reader .pg-body .h1 h2{font-size:1.21em;line-height:1.1}
+#reader.lyric-reader .pg-head{height:1.48em}
+#reader.lyric-reader .pg-foot{height:1.45em}
+#poem-nav:has(.study-open):not([hidden]){grid-template-columns:40px minmax(0,auto) 40px minmax(0,auto);gap:5px}
+#poem-nav button.study-open{color:var(--cinnabar);padding:0 12px;border-left:1px solid var(--rule);min-height:30px;font-weight:600}
+#reader a.verse-word,#reader a.verse-word:visited{font:inherit;letter-spacing:inherit;position:static;vertical-align:baseline;color:inherit;text-decoration:underline dotted var(--gold-ink);text-decoration-thickness:1px;text-underline-offset:.19em;cursor:help}
+#reader a.verse-word:is(:hover,:focus-visible,.on){color:var(--cinnabar);background:var(--accent-soft)}
+#toc:has(.reading-aids){width:min(440px,99vw)}
+.reading-aids{margin:10px 12px 0}
+.study-fold{border-bottom:1px solid var(--rule);font:17px/1.42 var(--f-body);color:var(--ink);overflow-wrap:anywhere}
+.study-fold[open]>summary{color:var(--ink)}
+.study-fold>div{padding:0 3px 12px}
+.study-fold p{margin:.4em 0 .7em}
+.study-fold h4,.study-fold dt{font:600 18px/1.2 var(--f-disp);margin:.8em 0 .2em}
+.study-fold dl,.study-fold dd{margin:0}
+.study-fold small{font:15px/1.32 var(--f-body);color:var(--ink2)}
+.study-fold a{color:var(--cinnabar)}
+.stanza-pair{border-top:1px solid var(--rule);padding:12px 0;margin-top:14px}
+.stanza-pair>div{font-style:italic;margin:.45em 0 .7em}
+#toc .reading-aids+.poem-ed{margin:14px 12px;font-size:15px}
+#toc .poem-contents a{padding:8px 0;font-size:17px}
+@media(max-width:580px){
+  #home.poetry-home .home-search{font-size:13px;padding-left:8px}
+  #poetry-slot .poem-tabs .chip{font-size:15px;padding-inline:9px}
+  #poetry-slot .poet-group .sec-h span{display:none}
+  .poem-list .poem-row>a{font-size:17px;grid-template-columns:2.75em minmax(0,1fr);gap:4px}
+  .poem-list .poem-row{gap:2px;padding-right:0}
+  .poem-list .poem-year{font-size:14px}
+  #reader.lyric-reader .pg-body .h1 h2{font-size:1.09em}
+  #poem-nav:has(.study-open):not([hidden]){grid-template-columns:32px minmax(0,1fr) 32px auto;gap:1px;font-size:15px}
+  #poem-nav button.study-open{padding:0 7px;font-size:14px}
+}
+@media(max-height:455px){
+  #reader.lyric-reader #poem-nav{display:none}
+  #reader.lyric-reader{grid-template-rows:auto 1fr auto}
+}
+
+.verse-filters{display:grid;grid-template-columns:minmax(9.5em,auto) minmax(0,1fr) auto;align-items:center;gap:8px;margin:12px 0}
+.verse-filters>:is(input,select,a){box-sizing:border-box;min-width:0;width:100%;font:17px/1.2 var(--f-body);padding:8px 10px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;min-height:40px}
+.verse-filters>:is(input,select):focus-visible{outline:2px solid var(--cinnabar);outline-offset:2px}
+.verse-filters .exam-link{text-align:center;text-decoration:none;font-weight:600;color:var(--cinnabar);border-color:var(--cinnabar)}
+.verse-filters .exam-link:hover{background:var(--accent-soft)}
+#poetry-slot .poem-row[hidden]{display:none}
+.verse-empty{font-size:17px;padding:12px 0}
+@media(max-width:620px){
+  .verse-filters{grid-template-columns:minmax(0,1fr) auto;margin:8px 0;gap:6px}
+  .verse-filters>:is(input,select,a){font-size:16px;padding:6px 8px;min-height:36px}
+  #verse-find{grid-column:1/-1;grid-row:2}
+  #poetry-slot .poet-group .sec-h{margin-top:12px}
+}
+
+.stanza-select{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;margin-top:7px;padding:4px 0;background:var(--leaf);color:var(--ink)}
+.stanza-select select{font:16px var(--f-body);padding:6px 10px;min-width:6em;color:inherit;border:1px solid var(--rule);background:inherit}
+.stanza-pair{scroll-margin-block-start:48px}

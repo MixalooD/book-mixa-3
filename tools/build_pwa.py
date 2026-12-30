@@ -21,7 +21,7 @@ ASSETS = ['index.html','pwa.js','pwa.css','notes-transfer.js','theory-map.js','e
 
 ASSETS += [file.relative_to(ROOT).as_posix() for file in sorted((ROOT / 'data/art/milton').glob('*.webp'))]
 
-ASSETS += ['data/homer-dictionary.html'] + [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'data/art/homer').glob('*.webp'))]
+ASSETS += ['data/irl.html', 'data/homer-dictionary.html'] + [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'data/art/homer').glob('*.webp'))]
 
 ASSETS += [file.relative_to(ROOT).as_posix() for file in sorted((ROOT / 'data/art/pushkin').glob('*.webp'))]
 

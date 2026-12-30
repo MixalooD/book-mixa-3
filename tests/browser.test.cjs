@@ -1335,7 +1335,7 @@ for (const [platform,options] of [['desktop',{viewport:{width:1360,height:820}}]
   });
 }
 
-test('Poetry shelf: all 27 texts and the Pushkin scene are independent, searchable and available offline', {timeout:90000},async()=>{
+test('Poetry shelf: all 62 texts and the Pushkin scene are independent, searchable and available offline', {timeout:90000},async()=>{
   const context=await contextFor(devices['Pixel 7']);
   try {
     const page=await context.newPage(), errors=[];
@@ -1345,27 +1345,52 @@ test('Poetry shelf: all 27 texts and the Pushkin scene are independent, searchab
     await page.locator('[data-go="shelf/poetry"]').click();
     const rows=page.locator('#poetry-slot .poem-row');
     await rows.first().waitFor();
-    assert.equal(await rows.count(),27);
+    assert.equal(await rows.count(),62);
     const ids=await rows.evaluateAll(els=>els.map(el=>el.dataset.book));
-    assert.equal(new Set(ids).size,27);
-    for(const [poet,count] of [['zhukovsky',4],['batyushkov',9],['baratynsky',4],['pushkin',10]]) {
-      await page.locator('[data-poet="'+poet+'"]').click();
+    assert.equal(new Set(ids).size,62);
+    const aids=await page.evaluate(ids=>ids.map(id=>{
+      const s=window.__VERSE_STUDY[id];
+      if (!s.ref || !s.notes.length) throw Error(id);
+      return [s.gloss.length,s.parallel?.stanzas.length || 0];
+    }),ids);
+    assert.equal(aids.reduce((n,x)=>n+x[0],0),426);
+    assert.deepEqual(aids.map(x=>x[1]).filter(Boolean).sort((a,b)=>a-b),[3,8,12,32]);
+    await page.locator('#verse-find').fill('Как сладко пела ты');
+    assert.equal(await page.locator('.poem-row:visible').count(),1);
+    await page.locator('#verse-find').fill('');
+    await page.locator('#verse-author').selectOption('zhukovsky');
+    await page.locator('#poetry-slot [href="#lyr_zhukovsky_churchyard"]').click();
+    await page.locator('#poem-nav .study-open').click();
+    await page.locator('#toc.open .study-parallel[open]').waitFor();
+    assert.equal(await page.locator('#toc .stanza-pair').count(),32);
+    await page.locator('#toc .stanza-select select').selectOption('29');
+    await page.locator('#toc .stanza-pair').nth(29).waitFor();
+    await page.locator('#toc-close').click();
+    await page.locator('#reader [data-go=home]').click();
+    await page.locator('#poetry-slot:visible').waitFor();
+    for(const [poet,count] of [['zhukovsky',6],['kozlov',1],['batyushkov',9],['baratynsky',6],['davydov',2],['delvig',1],['venevitinov',1],['yazykov',4],['ryleev',9],['kuchelbecker',5],['odoevsky',5],['pushkin',13]]) {
+      await page.locator('#verse-author').selectOption(poet);
       assert.equal(await page.locator('.poem-row:visible').count(),count);
     }
     await page.locator('#poetry-slot [href="#lyr_pushkin_sea"]').click();
     await page.locator('#book .v:visible').first().waitFor();
     assert.match(await page.locator('#book').textContent(),/Прощай, свободная стихия/);
+    assert.equal(await page.locator('#book .titlepage').count(),0);
+    await page.locator('#poem-nav .study-open').click();
+    await page.locator('#toc.open .study-edition[open]').waitFor();
+    await page.locator('#toc-close').click();
     await page.locator('#btn-pnote').click();
     await page.locator('#ed-text').fill('Заметка к стихотворению');
     await page.locator('#ed-save').click();
     await page.locator('#poem-nav a').last().click();
     await page.locator('[data-book=lyr_pushkin_glory] #book .v:visible').first().waitFor();
-    await page.locator('#poem-nav button').click();
+    await page.locator('#poem-nav button').first().click();
     await page.locator('#toc .poem-contents a[href="#lyr_pushkin_sea"]').click();
     await page.locator('[data-book=lyr_pushkin_sea] #book .v:visible').first().waitFor();
     await page.locator('#reader [data-go=home]').click();
     await page.locator('#poetry-slot:visible').waitFor();
     await page.evaluate(()=>location.hash='shelf/pushkin');
+    await page.locator('#pushkin-slot [data-part="1"]').click();
     await page.locator('#pushkin-slot [href="#lyr_pushkin_sea"]').click();
     await page.locator('#book .v:visible').first().waitFor();
     assert.equal(await page.locator('#bn-count').textContent(),'1');
@@ -1383,7 +1408,7 @@ test('Poetry shelf: all 27 texts and the Pushkin scene are independent, searchab
       if(!n||!window.__LYRICS[id].ed||b[0][0]!=='h1') throw Error(id);
       return b.filter(([t])=>t==='v').length;
     }),ids);
-    assert.equal(lengths.reduce((a,b)=>a+b),1318);
+    assert.equal(lengths.reduce((a,b)=>a+b),2812);
     assert.deepEqual(errors,[]);
   } finally {await context.close();}
 });
