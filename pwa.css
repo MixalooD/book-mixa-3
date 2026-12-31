@@ -467,3 +467,38 @@ body:has(#splash:not([hidden])) #toast { z-index:91; }
 .stanza-select{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;margin-top:7px;padding:4px 0;background:var(--leaf);color:var(--ink)}
 .stanza-select select{font:16px var(--f-body);padding:6px 10px;min-width:6em;color:inherit;border:1px solid var(--rule);background:inherit}
 .stanza-pair{scroll-margin-block-start:48px}
+
+/* Указатель ИРЛ на полке XIX века */
+#home.exam-home #cont-slot { display:none }
+.verse-filters.exam-filters { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto }
+.exam-bar,.exam-numbers { display:flex; align-items:center; gap:8px }
+.exam-bar { justify-content:space-between; color:var(--mute); font:15px var(--f-body); border-bottom:1px solid var(--rule); padding-bottom:8px }
+.exam-bar a,.exam-bar .btn { color:var(--cinnabar); font:inherit; text-underline-offset:3px }
+.exam-bar .btn { padding:5px 8px; min-height:32px }
+.exam-numbers { flex:none }
+.exam-numbers button { background:none; border:1px solid var(--rule); padding:6px 9px; color:var(--cinnabar); font:16px var(--f-body); cursor:pointer; border-radius:2px }
+.exam-numbers button:hover,.exam-numbers button[aria-pressed=true] { background:var(--accent-soft); border-color:currentColor }
+.exam-note { margin:2px 0 8px; font:italic 16px/1.35 var(--f-body); color:var(--ink2) }
+#exam-results .sec-h h2 { min-width:0; overflow-wrap:anywhere; line-height:1.15 }
+#exam-results .poem-row a { min-height:56px }
+#exam-results .poem-row small { margin-top:3px; font-size:14px }
+.irl-preface p { font:17px/1.45 var(--f-body); color:var(--ink); margin:.7em 0 }
+@media(max-width:720px) {
+  .verse-filters.exam-filters { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) }
+  .exam-filters #ticket { grid-column:1/-1 }
+  .exam-filters #verse-find { grid-column:1 }
+  .exam-bar,.exam-bar .btn { font-size:14px; gap:4px }
+  .exam-numbers { gap:4px }
+  .exam-numbers button { padding:7px; font-size:14px }
+  #exam-results .poem-list { grid-template-columns:1fr }
+  #exam-results .sec-h { gap:8px }
+}
+@media print {
+  html:has(.exam-home:not([hidden])),body:has(.exam-home:not([hidden])),#home.exam-home:not([hidden]),#home.exam-home .wrap {
+    height:auto!important; width:auto!important; position:static!important; overflow:visible!important; background:white!important; color:black!important; padding:0!important
+  }
+  #home.exam-home .wrap > :not(#poetry-slot),.exam-filters,.exam-bar,#exam-results .rd-tog { display:none!important }
+  #exam-results .poem-row,#exam-results .sec-h { break-inside:avoid }
+  #exam-results .sec-h { break-after:avoid }
+  #exam-results .poem-row a { min-height:0; padding:3px; color:black }
+}

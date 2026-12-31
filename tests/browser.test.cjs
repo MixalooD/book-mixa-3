@@ -1335,7 +1335,7 @@ for (const [platform,options] of [['desktop',{viewport:{width:1360,height:820}}]
   });
 }
 
-test('Poetry shelf: all 62 texts and the Pushkin scene are independent, searchable and available offline', {timeout:90000},async()=>{
+test('Poetry shelf: all 161 texts and the Pushkin scene are independent, searchable and available offline', {timeout:90000},async()=>{
   const context=await contextFor(devices['Pixel 7']);
   try {
     const page=await context.newPage(), errors=[];
@@ -1345,14 +1345,16 @@ test('Poetry shelf: all 62 texts and the Pushkin scene are independent, searchab
     await page.locator('[data-go="shelf/poetry"]').click();
     const rows=page.locator('#poetry-slot .poem-row');
     await rows.first().waitFor();
-    assert.equal(await rows.count(),62);
+    assert.equal(await rows.count(),161);
     const ids=await rows.evaluateAll(els=>els.map(el=>el.dataset.book));
-    assert.equal(new Set(ids).size,62);
+    assert.equal(new Set(ids).size,161);
+    const original=ids.filter(id=>!id.startsWith("irl_"));
+    assert.equal(original.length,62);
     const aids=await page.evaluate(ids=>ids.map(id=>{
       const s=window.__VERSE_STUDY[id];
       if (!s.ref || !s.notes.length) throw Error(id);
       return [s.gloss.length,s.parallel?.stanzas.length || 0];
-    }),ids);
+    }),original);
     assert.equal(aids.reduce((n,x)=>n+x[0],0),426);
     assert.deepEqual(aids.map(x=>x[1]).filter(Boolean).sort((a,b)=>a-b),[3,8,12,32]);
     await page.locator('#verse-find').fill('Как сладко пела ты');
@@ -1368,7 +1370,11 @@ test('Poetry shelf: all 62 texts and the Pushkin scene are independent, searchab
     await page.locator('#toc-close').click();
     await page.locator('#reader [data-go=home]').click();
     await page.locator('#poetry-slot:visible').waitFor();
-    for(const [poet,count] of [['zhukovsky',6],['kozlov',1],['batyushkov',9],['baratynsky',6],['davydov',2],['delvig',1],['venevitinov',1],['yazykov',4],['ryleev',9],['kuchelbecker',5],['odoevsky',5],['pushkin',13]]) {
+    for(const [poet,count] of [
+      ['griboedov',1],['lermontov',1],['vyazemsky',5],['krylov',9],
+      ['zhukovsky',16],['kozlov',2],['batyushkov',15],['baratynsky',7],['davydov',4],
+      ['delvig',3],['venevitinov',1],['yazykov',5],['ryleev',38],['kuchelbecker',5],['odoevsky',5],['pushkin',44]
+    ]) {
       await page.locator('#verse-author').selectOption(poet);
       assert.equal(await page.locator('.poem-row:visible').count(),count);
     }
@@ -1407,8 +1413,57 @@ test('Poetry shelf: all 62 texts and the Pushkin scene are independent, searchab
       const {b,n}=window.__BOOKS[id];
       if(!n||!window.__LYRICS[id].ed||b[0][0]!=='h1') throw Error(id);
       return b.filter(([t])=>t==='v').length;
-    }),ids);
+    }),original);
     assert.equal(lengths.reduce((a,b)=>a+b),2812);
+    assert.deepEqual(errors,[]);
+  } finally {await context.close();}
+});
+
+test('ИРЛ: все билеты, думы и оглавление комедии доступны без сети', {timeout:90000}, async()=>{
+  const context=await contextFor(devices['Pixel 7']);
+  try {
+    const page=await context.newPage(), errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await ready(page);
+    await context.setOffline(true);
+    await page.locator('[data-go="shelf/poetry"]').click();
+    await page.locator('.exam-link').click();
+    await page.locator('#ticket').waitFor();
+    assert.equal(await page.locator('#ticket option').count(),20);
+    const counts=await page.evaluate(()=>{
+      const {groups,intro}=window.__IRL;
+      const ids=[...new Set(groups.flatMap(g=>g.ids))];
+      for(const id of ids) {
+        const book=window.__BOOKS[id];
+        if(!book?.b?.length || !document.querySelector('#exam-results [href="#'+id+'"]')) throw Error(id);
+      }
+      const added=ids.filter(id=>id.startsWith('irl_'));
+      const blocks=(id,kind)=>window.__BOOKS[id].b.filter(b=>b[0]===kind).length;
+      return [added.length,added.filter(id=>window.__LYRICS[id].genre==='Дума').length,
+        Object.keys(intro).length,blocks('irl_griboedov_gore','act'),blocks('irl_griboedov_gore','scene'),
+        blocks('irl_pushkin_captain','h2'),blocks('irl_ryleev_voynarovsky','h2')];
+    });
+    assert.deepEqual(counts,[99,25,21,4,60,15,6]);
+    assert.equal(await page.locator('#poetry-slot a[href^="http"]').count(),0);
+    await page.selectOption('#ticket','5');
+    await page.fill('#verse-find','Войнаровский');
+    assert.equal(await page.locator('#exam-results .poem-row').count(),1);
+    await page.locator('[href="#irl_ryleev_voynarovsky"]').click();
+    await page.locator('#btn-toc').click();
+    await page.locator('#toc.open .toc-i').filter({hasText:'Часть вторая'}).click();
+    await page.locator('#book .page:visible .h2').filter({hasText:'Часть вторая'}).first().waitFor();
+    await page.locator('#reader [data-go=home]').click();
+    await page.locator('#ticket').waitFor();
+    assert.equal(await page.inputValue('#ticket'),'5');
+    assert.equal(await page.inputValue('#verse-find'),'Войнаровский');
+    await page.fill('#verse-find','');
+    await page.selectOption('#ticket','9');
+    await page.locator('[href="#irl_griboedov_gore"]').click();
+    await page.locator('#btn-toc').click();
+    await page.locator('#toc.open .toc-i').last().click();
+    await page.locator('#book .page:visible .scene').first().waitFor();
+    assert.match(await page.locator('#book').textContent(),/Княгиня Марья Алексевна/);
+    assert.equal(await page.locator('#reader a[href^="http"], #toc a[href^="http"]').count(),0);
     assert.deepEqual(errors,[]);
   } finally {await context.close();}
 });
